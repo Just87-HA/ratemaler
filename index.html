@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Die Ratemaler</title>
+<style>
+/* VOICE: Samstagabend-Fernsehshow, 1984 – laut, warm, fröhlich
+   IDEA: Studio-Kulisse mit Röhrenbildschirm, Anzeigetafeln und Farbstreifen
+   PICTURE: der Bildschirm selbst, umrandet von der gestrichelten Uhr
+   COLOUR/TYPE: Studioblau, Orange, Senfgelb, Rot, Türkis; Futura fett kursiv
+   LAYOUT: Team links | Bildschirm | Team rechts, Laufband unten */
+:root{--navy:#14215a;--navy2:#0b1440;--deep:#070d2b;--orange:#ff7a1a;--yellow:#ffc928;--red:#e5372a;--teal:#22b8a7;--cream:#fff3d6;--screen:#0e2433;
+--f:"Futura","Futura-Medium","Futura PT","Avenir Next","Century Gothic","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;background:var(--navy2);color:var(--cream);font:16px/1.4 var(--f);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+.view{display:none;position:fixed;inset:0}
+body[data-view=landing] #landing,body[data-view=maler] #maler,body[data-view=tv] #tv{display:flex}
+.stripes{height:12px;flex:none;background:linear-gradient(90deg,var(--red) 0 25%,var(--orange) 0 50%,var(--yellow) 0 75%,var(--teal) 0)}
+.logo{font-weight:800;font-style:italic;color:var(--yellow);letter-spacing:.01em;line-height:1;text-shadow:3px 3px 0 var(--orange),6px 6px 0 var(--red),9px 9px 0 rgba(0,0,0,.35)}
+.logo small{display:block;font-size:.42em;color:var(--cream);text-shadow:2px 2px 0 var(--red);margin-bottom:.15em}
+.btn{min-height:48px;padding:10px 22px;border-radius:14px;font-weight:700;background:var(--teal);color:#05202a;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.o{background:var(--orange);color:#2a1000}.btn.y{background:var(--yellow);color:#2a1d00}.btn.r{background:var(--red);color:#fff}.btn.g{background:#2f3b78;color:var(--cream)}
+.btn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.studio{background:radial-gradient(ellipse at 50% 30%,#2a3a8c 0,var(--navy) 40%,var(--deep) 100%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#joinCard{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);z-index:30;background:#fff3d6;color:#1d1400;border:6px solid var(--yellow);border-radius:18px;padding:2.4vh 2.4vw;text-align:center;box-shadow:0 14px 60px rgba(0,0,0,.6);display:none;max-width:92vw}
+#joinCard.show{display:block}
+#joinCard h3{margin:0 0 1vh;font-size:3.4vh}
+#joinQr svg{width:34vh;height:34vh;display:block;margin:0 auto;background:#fff}
+#joinCode{font-size:11vh;font-weight:900;letter-spacing:.14em;line-height:1.15}
+#joinCard p{margin:.6vh 0;font-size:2.1vh;max-width:52vh}
+#joinCard button,#roomChip,.lnk{font:inherit;font-weight:800;cursor:pointer;border:2px solid currentColor;background:none;color:inherit;border-radius:999px;padding:.3em 1em}
+#roomChip{position:absolute;left:calc(1vw + 52px);top:calc(2.4vh + 24px);z-index:5;font-size:13px;color:rgba(255,243,214,.6);display:none}
+.conn{cursor:pointer}
+#joinDlg{z-index:60}
+#fCode{font-size:34px;font-weight:900;letter-spacing:.2em;text-align:center;width:6.5em;max-width:100%}
+.swinfo{font-size:13px;opacity:.75}
+</style>
+</head>
+<body data-view="landing">
+
+<!-- ============ START ============ -->
+<style>
+#landing{flex-direction:column}
+.land{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 20px;text-align:center}
+.land .logo{font-size:clamp(44px,9vw,96px)}
+.land p.sub{font-size:20px;max-width:34em}
+.choices{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.choices .btn{font-size:20px;padding:16px 28px;text-decoration:none;display:inline-flex;align-items:center}
+.howto{max-width:40em;text-align:left;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 22px 18px 40px;font-size:16px}
+.howto li{margin:6px 0}
+.howto b{color:var(--yellow)}
+.credit{font-size:13px;opacity:.6;max-width:40em}
+</style>
+<section id="landing" class="view studio">
+  <div class="stripes"></div>
+  <div class="land">
+    <h1 class="logo"><small>Die große Zeichenshow</small><span class="showTitle">Die Ratemaler</span></h1>
+    <p class="sub">Einer malt auf dem iPad, das ganze Team rät vor dem Fernseher oder Beamer – gegen die Uhr.</p>
+    <div class="choices">
+      <button class="btn o" data-go="maler">Dieses Fenster wird der Maler</button>
+      <button class="btn" data-go="tv">Dieses Fenster wird der Fernseher</button>
+    </div>
+    <ol class="howto">
+      <li><b>Laptop</b> an Fernseher oder Beamer anschließen, diese Seite im Browser öffnen und <b>„Dieses Fenster wird der Fernseher“</b> klicken. Er zeigt einen <b>4-stelligen Raumcode</b> und einen QR-Code. Oben rechts <b>⛶</b> für Vollbild.</li>
+      <li>Auf dem <b>iPad</b> mit der Kamera den QR-Code scannen. Oder diese Seite in Safari öffnen, <b>„Dieses Fenster wird der Maler“</b> antippen und den Code eintippen. Nur hier steht der geheime Begriff.</li>
+      <li>Zum Verbinden brauchen beide Geräte Internet, am besten im selben WLAN oder Handy-Hotspot. Steht oben <b>„● verbunden“</b>, kann's losgehen.</li>
+      <li>Zurück zu dieser Seite: am Fernseher oben links das kleine <b>⌂</b>, beim Maler übers Menü <b>☰</b>.</li>
+      <li>Ohne Fernseher testen? In der Maler-Ansicht übers Menü die <b>TV-Vorschau</b> einblenden.</li>
+    </ol>
+    <p class="swinfo" id="swinfo"></p>
+    <p class="credit">Piktogramme im Kindermodus: Sergio Palao. Herkunft: ARASAAC (arasaac.org). Lizenz: CC (BY-NC-SA). Eigentum: Regierung von Aragón (Spanien).</p>
+  </div>
+  <div class="stripes"></div>
+</section>
+
+<!-- ============ TV ============ -->
+<style>
+#tv{flex-direction:column}
+.tvHead{flex:none;display:flex;align-items:center;justify-content:center;padding:2.2vh 2vw 1.4vh}
+.u18{display:none;font-size:.55em;vertical-align:middle;color:#00e5ff;text-shadow:0 0 10px #00e5ff,0 0 24px #00e5ff}body.party .u18{display:inline}
+.tvHead .logo{font-size:min(6.4vh,5vw)}
+.tvMain{flex:1;display:flex;align-items:center;justify-content:center;gap:2.2vw;padding:0 2vw}
+.team{width:17vw;display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:2vh 1vw;border-radius:2vh;background:rgba(0,0,0,.28);border:.4vh solid transparent;transition:border-color .3s,transform .3s}
+.team.on{border-color:var(--yellow);transform:scale(1.04);box-shadow:0 0 4vh rgba(255,201,40,.35)}
+.team .nm{font-weight:800;font-style:italic;font-size:min(3.6vh,2.4vw);text-align:center;line-height:1.1;padding:.6vh 1vw;border-radius:1vh;width:100%}
+.team.a .nm{background:var(--red);color:#fff}.team.b .nm{background:var(--teal);color:#04222a}
+.board{background:#120700;border:.5vh solid #3a2a20;border-radius:1.2vh;padding:.4vh 1.4vw;min-width:80%;text-align:center;box-shadow:inset 0 0 2vh #000}
+.board b{display:block;font:800 min(12vh,8vw)/1 "Courier New",Courier,monospace;color:var(--orange);text-shadow:0 0 1.2vh rgba(255,122,26,.9);font-variant-numeric:tabular-nums}
+.team .st{font-size:min(2.2vh,1.5vw);opacity:.8;text-align:center}
+.tubeWrap{position:relative;width:min(62vw,calc(74vh*4/3));aspect-ratio:4/3;flex:none}
+.cabinet{position:absolute;inset:0;border-radius:4vh;background:linear-gradient(160deg,#6b4a2e,#3b2614 60%,#2a1a0c);box-shadow:0 2vh 5vh rgba(0,0,0,.6),inset 0 .4vh 0 rgba(255,255,255,.15)}
+.ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tube{position:absolute;inset:7%;border-radius:5vh/4vh;overflow:hidden;background:var(--screen);box-shadow:inset 0 0 6vh rgba(0,0,0,.85),0 0 0 .6vh #1a0f06}
+.tube canvas{position:absolute;inset:0;width:100%;height:100%}
+.tube::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px),radial-gradient(ellipse at 35% 25%,rgba(255,255,255,.12),transparent 55%)}
+.tvHint{position:absolute;left:3%;top:2.4%;z-index:3;display:none;font-weight:800;font-style:italic;font-size:min(3.6vh,2.4vw);background:var(--red);color:#fff;padding:.5vh 1.4vw;border-radius:1vh;box-shadow:0 .5vh 0 rgba(0,0,0,.4)}.tvHint.show{display:block}
+.secs{position:absolute;right:3%;top:2.4%;font:800 min(4.4vh,3vw)/1 "Courier New",monospace;color:var(--yellow);text-shadow:0 0 1vh rgba(0,0,0,.8);z-index:3}
+.secs.hot{color:#ff5a4a;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bars{position:absolute;inset:0;display:none;background:linear-gradient(90deg,#c0c0c0 0 14.28%,#c0c000 0 28.56%,#00c0c0 0 42.84%,#00c000 0 57.12%,#c000c0 0 71.4%,#c00000 0 85.68%,#0000c0 0)}
+.tv-ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh;z-index:2;padding:4%}
+.tv-ov.show{display:flex}
+.card{background:rgba(7,13,43,.88);border:.5vh solid var(--yellow);border-radius:2vh;padding:3vh 3vw;box-shadow:0 1vh 0 var(--orange)}
+.card h2{font-weight:800;font-style:italic;font-size:min(7vh,5vw);line-height:1.05;color:var(--yellow)}
+.card p{font-size:min(3.2vh,2.2vw)}
+.flash{font-weight:800;font-style:italic;font-size:min(12vh,8vw);line-height:1;color:#7dff6a;text-shadow:.5vh .5vh 0 #0a3d05;animation:pop .35s ease-out}
+.flash.miss{color:#ff6a5a;text-shadow:.5vh .5vh 0 #4a0905}.flash.skip{color:var(--yellow);text-shadow:.5vh .5vh 0 #4a3000}
+.flash.party{font-size:min(8vh,5.4vw);white-space:nowrap}
+.flashPW{background:#fff;border-radius:3vh;padding:1.5vh;box-shadow:0 1vh 0 rgba(0,0,0,.35);animation:pop .35s ease-out}.flashP{display:block;height:min(30vh,20vw);width:auto}
+.flashE{font-size:min(22vh,15vw);line-height:1;animation:pop .35s ease-out}
+.flashWord{font-size:min(5vh,3.6vw);font-weight:700;background:rgba(0,0,0,.6);padding:1vh 2vw;border-radius:1vh}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.home{position:absolute;left:1vw;top:1.6vh;z-index:5;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.08);color:rgba(255,243,214,.45);font-size:22px}
+.home:hover,.home:focus-visible{background:rgba(255,255,255,.2);color:var(--cream)}
+.conn{font-size:12px;opacity:.7}.conn.on{color:#2a9d3a;opacity:1}.tvconn{position:absolute;left:calc(1vw + 52px);top:2.4vh;z-index:5;color:rgba(255,243,214,.4)}.tvconn.on{color:rgba(125,255,106,.55)}
+.fsb{left:auto;right:1vw}
+.sndBtn{position:absolute;right:calc(1vw + 56px);top:1.6vh;z-index:5;height:44px;padding:0 16px;border-radius:10px;font-weight:800;font-size:16px;background:var(--red);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);animation:pulse 1.2s ease-in-out infinite}
+.sndBtn.on{background:rgba(255,255,255,.08);color:rgba(255,243,214,.5);box-shadow:none;animation:none}
+#tv.idle .sndBtn.on{opacity:0}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#tv.idle,#tv.idle *{cursor:none}
+#tv.idle .home{opacity:0}
+.catPanel{display:none;background:rgba(255,201,40,.12);border-color:var(--yellow)}
+.catPanel .nm{background:var(--yellow);color:#2a1d00;font-size:min(4.6vh,3vw)}
+.catImg{background:#fff;border-radius:2vh;padding:1.2vh;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1}
+.chooseIco{font-size:min(14vh,9vw);line-height:1;animation:pulse 1.2s ease-in-out infinite}
+.catImg img{width:100%;height:auto;max-height:18vh;object-fit:contain}
+.tvToast{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);z-index:6;display:none;max-width:80vw;text-align:center;font-weight:800;font-size:min(4.6vh,3vw);padding:1.4vh 3vw;border-radius:2vh;background:#ff2bd6;color:#fff;box-shadow:0 0 4vh #ff2bd6,0 .6vh 0 #7a0066;animation:pop .35s ease-out}
+.tvToast.show{display:block}
+.mToast{margin:0 12px;padding:8px 12px;border-radius:12px;background:#ff2bd6;color:#fff;font-weight:800;text-align:center}
+body.party .studio{background:radial-gradient(ellipse at 50% 20%,#3a0a5e 0,#1a0533 45%,#05010d 100%)}
+body.party .stripes{background:linear-gradient(90deg,#ff2bd6 0 25%,#00e5ff 0 50%,#b4ff00 0 75%,#ffe600 0);box-shadow:0 0 18px #ff2bd6}
+body.party .logo{color:#fff;text-shadow:0 0 6px #ff2bd6,0 0 18px #ff2bd6,0 0 40px #ff2bd6,3px 3px 0 #00e5ff}
+body.party .logo small{color:#00e5ff;text-shadow:0 0 10px #00e5ff}
+body.party .cabinet{background:#0b0214;box-shadow:0 0 0 .5vh #00e5ff,0 0 5vh #00e5ff,inset 0 0 4vh rgba(255,43,214,.4)}
+body.party .tube{background:#10061f}
+body.party .ticker{background:#ff2bd6;color:#fff;box-shadow:0 0 3vh #ff2bd6}
+body.party .team.on{border-color:#00e5ff;box-shadow:0 0 5vh rgba(0,229,255,.6)}
+body.party .board b{color:#00e5ff;text-shadow:0 0 1.2vh #00e5ff}
+body.party .card{background:rgba(16,6,31,.9);border-color:#ff2bd6;box-shadow:0 0 4vh #ff2bd6}
+body.party .card h2{color:#fff;text-shadow:0 0 12px #ff2bd6}
+body.party .mword{box-shadow:0 4px 0 #ff2bd6,0 0 18px #ff2bd6}
+body.party .mtube{border-color:#00e5ff;box-shadow:0 0 18px #00e5ff}
+body.party .pane{border-color:#ff2bd6;box-shadow:0 8px 0 #00e5ff}
+body.party .pane h2{color:#fff;text-shadow:0 0 10px #ff2bd6}
+.ticker{flex:none;margin-top:1.4vh;background:var(--yellow);color:#2a1d00;font-weight:800;font-size:min(3vh,2vw);padding:.9vh 2vw;display:flex;justify-content:space-between;gap:2vw}
+</style>
+<section id="tv" class="view studio">
+  <div class="stripes"></div>
+  <button class="home" data-go="" aria-label="Zur Startseite">⌂</button><span class="conn tvconn">○ nur lokal</span><button id="roomChip"></button>
+  <div id="joinCard"><h3>Maler-iPad verbinden</h3><div id="joinQr"></div><div id="joinCode">····</div><p>QR-Code mit dem iPad scannen – oder dort „Maler“ wählen und den Code eintippen.</p><p id="joinStat">Raum wird geöffnet …</p><button id="joinHide">Ausblenden</button></div><button class="home fsb" id="fsBtn" aria-label="Vollbild">⛶</button><button class="sndBtn off" id="sndBtn">🔈 Ton an</button>
+  <div class="tvHead"><h1 class="logo"><span class="showTitle">Die Ratemaler</span><span class="u18"> Ü18</span></h1></div>
+  <div class="tvMain">
+    <div class="team a" id="tvA"><div class="nm" id="tvAn">Team Rot</div><div class="board"><b id="tvAs">0</b></div><div class="st" id="tvAx"></div></div>
+    <div class="tubeWrap">
+      <div class="cabinet"></div>
+      <svg class="ring" id="ring"></svg>
+      <div class="tube">
+        <canvas id="tvcv"></canvas>
+        <div class="bars" id="bars"></div>
+        <div class="secs" id="tvSecs"></div><div class="tvHint" id="tvHint"></div>
+        <div class="tv-ov" id="tvOv"></div>
+      </div>
+    </div>
+    <div class="team catPanel" id="tvCat"><div class="catImg" id="tvCatImg"></div><div class="nm" id="tvCatT"></div><div class="st" id="tvCatS">Gesucht</div></div>
+    <div class="team b" id="tvB"><div class="nm" id="tvBn">Team Blau</div><div class="board"><b id="tvBs">0</b></div><div class="st" id="tvBx"></div></div>
+  </div>
+  <div class="tvToast" id="tvToast"></div>
+  <div class="ticker"><span id="tick1">Gleich geht's los!</span><span id="tick2"></span></div>
+</section>
+
+<!-- ============ MALER ============ -->
+<style>
+#maler{flex-direction:column}
+.mbar{position:relative;z-index:30;flex:none;display:flex;align-items:stretch;gap:10px;padding:10px 12px;background:rgba(0,0,0,.3)}
+.msc{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 12px;border-radius:12px;min-width:92px;font-weight:700;font-size:14px;line-height:1.1;text-align:center}
+.msc b{font:800 28px/1 "Courier New",monospace}
+.msc.a{background:var(--red);color:#fff}.msc.b{background:var(--teal);color:#04222a}
+.msc.on{outline:3px solid var(--yellow);outline-offset:2px}
+.mword{flex:1;background:var(--cream);color:#1b1206;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 12px;text-align:center;box-shadow:0 4px 0 var(--orange)}
+.mword small{font-size:13px;opacity:.7}
+.mword #mW{font-weight:800;font-style:italic;font-size:clamp(22px,3.6vw,38px);line-height:1.1}
+.hintM{display:none;font-size:13px;font-weight:800;color:#fff;background:var(--red);border-radius:8px;padding:2px 10px;margin-top:2px}.hintM.show{display:block}
+.kidBtn{width:118px;border-radius:12px;background:#2f3b78;font-weight:800;font-size:14px;line-height:1.15;padding:4px 6px}
+.kidBtn.on{background:var(--yellow);color:#2a1d00}
+.mword{position:relative}.mE{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:46px;line-height:1}.mE .mP{height:64px;width:auto;display:block}
+.kChoose{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,36,51,.92);z-index:4}
+.kChoose.show{display:flex}.kChoose h3{font-size:26px;font-weight:800;font-style:italic;color:var(--yellow)}
+.kRow{display:flex;gap:4%;width:94%;justify-content:center}
+.kRow button{flex:1;max-width:30%;aspect-ratio:1;border-radius:24px;background:var(--cream);color:#1b1206;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 var(--orange);font-size:16px;font-weight:700}
+.kRow button .kp{width:72%;height:auto;max-height:72%;object-fit:contain;margin-bottom:4px}
+.kRow button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--orange)}
+.mtime{min-width:84px;display:flex;align-items:center;justify-content:center;background:#120700;border-radius:12px;font:800 34px/1 "Courier New",monospace;color:var(--orange)}
+.mtime.hot{color:#ff5a4a}
+.menuBtn{width:56px;border-radius:12px;background:#2f3b78;font-size:26px;font-weight:800}
+.mmain{flex:1;display:flex;gap:10px;padding:10px 12px;align-items:center;justify-content:center;min-height:0}
+.tools{display:flex;flex-direction:column;gap:10px;align-items:center}
+.sw{width:48px;height:48px;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
+.sw.on,.sz.on,.tl.on{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+.sz,.tl{width:56px;height:48px;border-radius:12px;background:#2f3b78;border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.sz i{display:block;border-radius:50%;background:var(--cream)}
+.mtubeBox{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:0;container-type:size}
+.mtube{position:relative;aspect-ratio:4/3;width:min(100cqw,calc(100cqh*4/3));flex:none;border-radius:18px;overflow:hidden;background:var(--screen);border:6px solid #3b2614;box-shadow:inset 0 0 30px rgba(0,0,0,.6)}
+.mtube canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.mlock{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:800;font-style:italic;font-size:28px;color:var(--yellow);background:rgba(0,0,0,.45)}
+.mfoot{flex:none;display:flex;gap:12px;padding:10px 12px 14px}
+.mfoot .btn{flex:1;font-size:22px;min-height:64px}
+.mfoot .ok{flex:2;background:#3ccf4e;color:#062a0b}
+@media (orientation:portrait){.mmain{flex-direction:column}.tools{flex-direction:row;flex-wrap:wrap;justify-content:center}}
+/* Overlays */
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,13,43,.82);z-index:20;padding:16px;overflow:auto}
+.ov.show{display:flex}
+#ovSetup,#ovReady,#ovEnd{top:var(--barB,100px)}
+.pane{background:var(--navy);border:4px solid var(--yellow);border-radius:22px;box-shadow:0 8px 0 var(--orange);padding:22px;width:min(680px,100%);max-height:100%;overflow:auto}
+.pane h2{font-weight:800;font-style:italic;font-size:32px;color:var(--yellow);line-height:1.1;margin-bottom:12px}
+.pane h3{font-size:17px;color:var(--orange);margin:16px 0 6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.fld input,.fld select,.pane textarea{min-height:44px;border-radius:10px;border:2px solid #3a4a99;background:#0b1440;color:var(--cream);padding:8px 10px}
+.pane textarea{width:100%;min-height:90px;resize:vertical}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:2px solid transparent;cursor:pointer;margin-bottom:8px}
+.opt:has(input:checked){border-color:var(--yellow)}
+.opt input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--orange)}
+.opt b{display:block}.opt span{font-size:14px;opacity:.85}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:4px 14px 4px 0;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:var(--orange)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts .btn{flex:1;min-width:150px}
+.big{font-size:44px!important;text-align:center}
+.cent{text-align:center}
+.adj{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.adj div{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);padding:8px 10px;border-radius:12px}
+.adj button{width:44px;height:44px;border-radius:10px;background:#2f3b78;font-size:22px;font-weight:800}
+.adj b{font:800 24px "Courier New",monospace;min-width:2.2em;text-align:center}
+.note{font-size:14px;opacity:.8;margin-top:8px}
+.pip{position:absolute;left:12px;bottom:96px;width:min(380px,40vw);aspect-ratio:16/10;border:3px solid var(--yellow);border-radius:10px;overflow:hidden;z-index:15;display:none;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.pip.show{display:block}
+.pip iframe{width:250%;height:250%;border:0;transform:scale(.4);transform-origin:0 0;pointer-events:none}
+</style>
+<section id="maler" class="view studio">
+  <div class="stripes"></div>
+  <div class="mbar">
+    <div class="msc a" id="mA"><span id="mAn">Team Rot</span><b id="mAs">0</b></div>
+    <div class="mword"><small><span id="mWl">Geheimer Begriff – nur für den Maler</span> · <span class="conn">○ nur lokal</span></small><span id="mW">—</span><span id="mE" class="mE"></span><b id="mHint" class="hintM"></b></div>
+    <div class="mtime" id="mT">--</div>
+    <div class="msc b" id="mB"><span id="mBn">Team Blau</span><b id="mBs">0</b></div>
+    <button class="kidBtn" id="kidBtn">🧑 Erwachsener malt</button>
+    <button class="menuBtn" id="menuBtn" aria-label="Menü">☰</button>
+  </div>
+  <div class="mmain">
+    <div class="tools" id="colors"></div>
+    <div class="mtubeBox"><div class="mtube"><canvas id="mcv"></canvas><div class="kChoose" id="kChoose"></div><div class="mlock" id="mLock">Pause</div></div></div>
+    <div class="tools">
+      <button class="sz on" data-s="0.0035" aria-label="Fein"><i style="width:4px;height:4px"></i></button>
+      <button class="sz" data-s="0.0055" aria-label="Normal"><i style="width:7px;height:7px"></i></button>
+      <button class="sz" data-s="0.008" aria-label="Kräftig"><i style="width:10px;height:10px"></i></button>
+      <button class="tl" id="eraser">Radier</button>
+      <button class="tl" id="undo">Zurück</button>
+      <button class="tl" id="clear">Leeren</button>
+    </div>
+  </div>
+  <div class="mToast" id="mToast" style="display:none"></div>
+  <div class="mToast" id="mOther" style="display:none;background:#e5372a">Achtung: Ein anderes Maler-Fenster ist gerade aktiv. Der Fernseher folgt dem Fenster, in dem zuletzt getippt wurde. Andere Maler-Fenster bitte schließen.</div>
+  <div class="mfoot">
+    <button class="btn y" id="bSkip">Weiter</button>
+    <button class="btn g" id="bPause">Pause</button>
+    <button class="btn ok" id="bOk">Richtig!</button>
+  </div>
+  <div class="pip" id="pip"></div>
+
+  <!-- Einrichtung -->
+  <div class="ov" id="joinDlg"><div class="pane">
+    <h2>Fernseher verbinden</h2>
+    <p>Den 4-stelligen Raumcode eintippen, der auf dem Fernseher steht.</p>
+    <p><input id="fCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Raumcode"></p>
+    <p id="joinMsg"></p>
+    <p><button class="btn ok" id="bJoin">Verbinden</button> <button class="btn" id="bJoinX">Schließen</button></p>
+  </div></div>
+  <div class="ov" id="ovSetup"><div class="pane">
+    <h2>Neue Sendung</h2>
+    <p><button class="lnk" data-join>📺 Fernseher verbinden</button> <span class="conn">○ nur lokal</span></p>
+    <div class="row">
+      <label class="fld">Name der Show<input id="fTitle" maxlength="30"></label>
+      <label class="fld">Team 1<input id="fA" maxlength="20"></label>
+      <label class="fld">Team 2<input id="fB" maxlength="20"></label>
+    </div>
+    <h3>Spielmodus</h3>
+    <label class="opt"><input type="radio" name="mode" value="kinder"><div><b>Kindermodus (Kindergarten)</b><span>Bilder statt Wörter, das Kind wählt aus drei Bildern. Ohne Zeit, alle sammeln gemeinsam Sterne.</span></div></label>
+    <label class="opt"><input type="radio" name="mode" value="frei"><div><b>Freies Malen</b><span>Ohne Zeit, ohne Teams, ohne Runden: malen, raten, selbst auf „Weiter“ drücken.</span></div></label>
+    <label class="opt"><input type="radio" name="mode" value="normal"><div><b>Nur normale Runden</b><span>Wie im Original: Das Team malt reihum Begriff für Begriff, bis die Zeit um ist.</span></div></label>
+    <label class="opt"><input type="radio" name="mode" value="beide"><div><b>Normale Runden + verschärfte Schlussrunde</b><span>Zum Schluss kommt pro Team eine verschärfte Runde.</span></div></label>
+    <label class="opt"><input type="radio" name="mode" value="scharf"><div><b>Nur verschärfte Runden</b><span>Jeder Begriff hat sein eigenes Zeitlimit. Nicht erraten oder übersprungen gibt Minuspunkte.</span></div></label>
+    <div class="row">
+      <label class="fld">Runden pro Team<select id="fRounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="fld">Zeit pro normaler Runde<select id="fTurn"><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option><option value="120">2 Minuten</option><option value="180">3 Minuten</option></select></label>
+      <label class="fld">Begriffe je verschärfter Runde<select id="fSc"><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
+      <label class="fld">Zeit pro Begriff (verschärft)<select id="fSs"><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option><option value="45">45 Sekunden</option></select></label>
+      <label class="fld">Minuspunkte (verschärft)<select id="fPen"><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+    </div>
+    <h3>Ü18-Party-Variante</h3>
+    <label class="chk"><input type="checkbox" id="fParty"> Ü18-Party: Party-Begriffe (Feiern, Liebe, Alltag) und Neon-Disco-Look</label>
+    <label class="chk"><input type="checkbox" id="fSpicy"> Anzügliche Begriffe mit rein (deutlich frecher, aber nicht pornografisch)</label>
+    <label class="chk"><input type="checkbox" id="fDrink"> Trinkspiel-Regeln einblenden</label>
+    <p class="note" id="drinkNote">Regeln: Prost-Joker (zufällig nach einem erratenen Begriff, alle trinken einen Schluck) · Verpasster Begriff in der verschärften Runde: Der Maler trinkt · Runde mit 0 Treffern: Das ganze Team trinkt · 6 oder mehr Treffer: Das Team verteilt 3 Schlucke · Spielende: Die Verlierer trinken auf die Sieger. Geht genauso mit alkoholfreien Getränken – bitte verantwortungsvoll.</p>
+    <h3>Begriffe</h3>
+    <label class="chk"><input type="checkbox" id="lv1"> Leicht</label>
+    <label class="chk"><input type="checkbox" id="lv2"> Mittel</label>
+    <label class="chk"><input type="checkbox" id="lv3"> Schwer</label>
+    <label class="chk"><input type="checkbox" id="lv4"> Redewendungen &amp; Sprichwörter</label>
+    <label class="chk"><input type="checkbox" id="lv5"> Schwäbische Begriffe</label>
+    <p class="note">Eigene Begriffe, einer pro Zeile. Sie werden zusätzlich gemischt:</p>
+    <p class="note" id="wordInfo"></p>
+    <div class="acts" style="margin-top:6px"><button class="btn g" id="bResetW">Gespielte Begriffe zurücksetzen</button></div>
+    <textarea id="fCustom" placeholder="z. B. Kartbahn&#10;Siegerpokal&#10;Boxengasse"></textarea>
+    <h3>Extras</h3>
+    <label class="chk"><input type="checkbox" id="fPen2"> Nur mit Apple Pencil zeichnen (Handballen wird ignoriert)</label>
+    <label class="chk"><input type="checkbox" id="fCat"> Kategorie-Hinweis am Fernseher bei Kinder-Bildern (z. B. 🐾 Tier)</label>
+    <label class="chk"><input type="checkbox" id="fSound"> Töne (kommen aus dem Fernseher-Gerät)</label>
+    <div class="acts"><button class="btn g" id="bPipS">TV-Vorschau an/aus</button><button class="btn o" id="bStart">Sendung starten</button></div>
+    <p class="note" id="setupErr"></p>
+  </div></div>
+
+  <!-- Bereit / Zwischenstand -->
+  <div class="ov" id="ovReady"><div class="pane cent">
+    <p id="rLast" class="note"></p>
+    <h2 id="rWho">Team Rot ist dran!</h2>
+    <p id="rInfo"></p>
+    <div class="adj" id="rAdj"></div>
+    <p class="note">Nur der Maler schaut aufs iPad – alle anderen schauen auf den Fernseher.</p>
+    <div class="acts"><button class="btn o big" id="bGo">Los geht's!</button></div>
+  </div></div>
+
+  <!-- Ende -->
+  <div class="ov" id="ovEnd"><div class="pane cent">
+    <h2 id="eWho">Gewonnen!</h2>
+    <p class="big" id="eScore">0 : 0</p>
+    <div class="acts"><button class="btn" id="bAgain">Revanche (gleiche Einstellungen)</button><button class="btn o" id="bNew">Neue Sendung</button></div>
+  </div></div>
+
+  <!-- Menü -->
+  <div class="ov" id="ovMenu" style="z-index:40"><div class="pane cent">
+    <h2>Menü</h2>
+    <h3>Punkte korrigieren</h3>
+    <div class="adj" id="mAdj"></div>
+    <div class="acts"><button class="btn" data-join>📺 Fernseher verbinden</button>
+    <button class="btn g" id="bPip">TV-Vorschau an/aus</button><button class="btn g" id="bSnd">Töne an/aus</button></div>
+    <div class="acts"><button class="btn r" id="bAbort">Sendung beenden</button><button class="btn o" id="bClose">Weiterspielen</button></div>
+    <div class="acts"><button class="btn g" data-go="">Zur Startseite</button></div>
+  </div></div>
+</section>
+
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+/* ---------- Begriffe ---------- */
+const WORDS={
+leicht:["Sonne", "Haus", "Baum", "Auto", "Fahrrad", "Katze", "Hund", "Blume", "Fisch", "Schiff", "Mond", "Regenschirm", "Schneemann", "Ball", "Apfel", "Banane", "Brille", "Uhr", "Schlüssel", "Kerze", "Stern", "Herz", "Eis", "Brot", "Tasse", "Flugzeug", "Zug", "Wolke", "Berg", "Kuchen", "Geschenk", "Ente", "Schnecke", "Maus", "Hase", "Pilz", "Leiter", "Gitarre", "Krone", "Rakete", "Telefon", "Buch", "Schaukel", "Zelt", "Tisch", "Bett", "Igel", "Drachen", "Schmetterling", "Erdbeere", "Hut", "Schuh", "Socke", "Hose", "Kleid", "Jacke", "Mütze", "Schal", "Handschuh", "Löffel", "Gabel", "Messer", "Teller", "Topf", "Pfanne", "Glas", "Flasche", "Kanne", "Lampe", "Fenster", "Tür", "Treppe", "Zaun", "Brücke", "Kirche", "Turm", "Boot", "Bus", "Traktor", "Roller", "Skateboard", "Ski", "Bagger", "Reifen", "Hammer", "Nagel", "Schere", "Stift", "Pinsel", "Brief", "Paket", "Kiste", "Korb", "Eimer", "Schaufel", "Besen", "Kamm", "Zahn", "Auge", "Nase", "Mund", "Ohr", "Hand", "Fuß", "Bart", "Schnurrbart", "Pferd", "Kuh", "Schwein", "Schaf", "Ziege", "Huhn", "Ei", "Vogel", "Biene", "Spinne", "Wurm", "Frosch", "Schlange", "Elefant", "Löwe", "Tiger", "Affe", "Bär", "Wal", "Hai", "Krebs", "Eule", "Fuchs", "Blatt", "Kaktus", "Tulpe", "Rose", "Kirsche", "Birne", "Zitrone", "Karotte", "Tomate", "Gurke", "Kartoffel", "Pizza", "Brezel", "Wurst", "Käse", "Torte", "Lolli", "Popcorn", "Pommes", "Würfel", "Puppe", "Teddybär", "Luftballon", "Trommel", "Glocke", "Geige", "Flöte", "Mikrofon", "Kamera", "Computer", "Handy", "Radio", "Koffer", "Rucksack", "Ring", "Blitz", "Schnee", "Feuer", "Insel", "Vulkan", "Fluss", "Anker", "Kran", "Schaukelpferd", "Muschel", "Seestern", "Tanne", "Ast", "Wurzel", "Nest", "Feder", "Knochen", "Zange", "Zahnpasta", "Seife", "Handtuch", "Kissen", "Decke", "Sofa", "Regal", "Vase", "Teekanne", "Pfeife", "Krawatte", "Gürtel", "Knopf", "Nadel", "Faden", "Sack", "Fass", "Paddel", "Netz", "Angel", "Dose", "Bleistift", "Lineal", "Radiergummi", "Tafel", "Kreide", "Globus", "Fahne", "Zwerg", "Riese", "Pfau", "Storch", "Möwe", "Gans", "Esel", "Hirsch", "Reh", "Wolf", "Specht", "Raupe", "Ananas", "Kokosnuss", "Paprika", "Zwiebel", "Knoblauch", "Brokkoli", "Nuss", "Honig", "Butter", "Milch", "Suppe", "Sandwich"],
+mittel:["Leuchtturm", "Schneeball", "Sonnenbrille", "Zahnbürste", "Gießkanne", "Feuerwehrauto", "Briefkasten", "Kinderwagen", "Hubschrauber", "Achterbahn", "Riesenrad", "Weihnachtsbaum", "Osterei", "Fußballtor", "Ampel", "Sandburg", "Regenbogen", "Vogelnest", "Fernseher", "Staubsauger", "Glühbirne", "Rennauto", "Zielflagge", "Motorrad", "Tankstelle", "Schlitten", "Kühlschrank", "Wäscheleine", "Hängematte", "Lagerfeuer", "Pinguin", "Giraffe", "Krokodil", "Spinnennetz", "Sanduhr", "Taschenlampe", "Kaffeemaschine", "Waschmaschine", "Marienkäfer", "Seepferdchen", "Flaschenpost", "Schatzkiste", "Gartenzwerg", "Ritterburg", "Zauberer", "Pyramide", "Vogelscheuche", "Schornsteinfeger", "Kartbahn", "Siegertreppchen", "Zebrastreifen", "Parkhaus", "Bushaltestelle", "Rolltreppe", "Aufzug", "Apfelbaum", "Blumentopf", "Vogelhaus", "Hundehütte", "Spielplatz", "Rutsche", "Wippe", "Trampolin", "Planschbecken", "Sprungturm", "Badewanne", "Dusche", "Toilette", "Waschbecken", "Spiegel", "Föhn", "Bügeleisen", "Toaster", "Backofen", "Nudelholz", "Schneebesen", "Spiegelei", "Pfannkuchen", "Hamburger", "Hotdog", "Spaghetti", "Eistüte", "Geburtstagstorte", "Adventskranz", "Weihnachtsmann", "Osterhase", "Kürbis", "Feuerwerk", "Zirkus", "Clown", "Jongleur", "Seiltänzer", "Zauberhut", "Pirat", "Piratenschiff", "Schatzkarte", "Meerjungfrau", "Einhorn", "Drache", "Ritter", "Prinzessin", "Hexe", "Gespenst", "Vampir", "Roboter", "Astronaut", "Ufo", "Außerirdischer", "Satellit", "Windrad", "Bauernhof", "Scheune", "Mähdrescher", "Gartenschlauch", "Rasenmäher", "Schubkarre", "Werkzeugkasten", "Bohrmaschine", "Schraubenzieher", "Säge", "Baustelle", "Polizeiauto", "Krankenwagen", "Müllabfuhr", "Bäcker", "Friseur", "Arzt", "Postbote", "Koch", "Schornstein", "Iglu", "Eisbär", "Känguru", "Kamel", "Nashorn", "Nilpferd", "Papagei", "Flamingo", "Delfin", "Qualle", "Tintenfisch", "Schildkröte", "Fledermaus", "Eichhörnchen", "Regenwurm", "Ameise", "Libelle", "Dinosaurier", "Skelett", "Mumie", "Tennisschläger", "Basketballkorb", "Bowlingkugel", "Boxhandschuh", "Skispringer", "Surfbrett", "Segelboot", "Kanu", "Angler", "Taucher", "Wohnwagen", "Fahrradhelm", "Rennrad", "Tandem", "Einrad", "Gokart", "Boxengasse", "Startampel", "Pokal", "Medaille", "Handtasche", "Bücherregal", "Kuckucksuhr", "Heißluftballon", "Kassette", "Schallplatte", "Zauberwürfel", "Wetterhahn", "Schneeflocke", "Lenkrad", "Fernglas", "Lupe", "Kompass", "Zahnrad", "Wirbelsturm", "Fallschirm", "Seilbahn", "Sessellift", "Hochhaus", "Kerzenständer", "Gewächshaus", "Windmühle", "Wasserturm", "Staudamm", "Hängebrücke", "Tunnel", "Campingplatz", "Liegestuhl", "Strandkorb", "Rettungsring", "Taucherbrille", "Schnorchel", "Schwimmflügel", "Wasserrutsche", "Karussell", "Zuckerstange", "Lebkuchenhaus", "Nussknacker", "Schneekugel", "Engel", "Krippe", "Maibaum", "Laterne", "Brathähnchen", "Fotoapparat", "Plattenspieler", "Mikroskop", "Teleskop", "Wasserpistole", "Steinschleuder", "Bumerang", "Landkarte", "Schwimmbad", "Sprungbrett", "Litfaßsäule", "Telefonzelle", "Briefmarke", "Postkarte", "Muschelkette", "Kartenhaus"],
+schwer:["Ohrwurm", "Löwenzahn", "Fingerhut", "Bücherwurm", "Hosenträger", "Pechvogel", "Glückspilz", "Wolkenkratzer", "Eselsbrücke", "Kopfsalat", "Fallschirmspringer", "Boxenstopp", "Reifenwechsel", "Hundewetter", "Bärenhunger", "Angsthase", "Nachteule", "Leseratte", "Wasserratte", "Rotkäppchen", "Schneewittchen", "Hänsel und Gretel", "Der Froschkönig", "Bremer Stadtmusikanten", "Rapunzel", "Sternschnuppe", "Fliegenpilz", "Seifenblase", "Luftschloss", "Eiszeit", "Geisterbahn", "Glückskeks", "Hufeisen", "Purzelbaum", "Ohrfeige", "Sonnenfinsternis", "Zeitmaschine", "Kissenschlacht", "Fußgängerzone", "Fingerabdruck", "Gänsehaut", "Kopfstand", "Sackgasse", "Mittagsschlaf", "Schlafwandler", "Weltreise", "Windhose", "Wetterfrosch", "Regenwald", "Nordpol", "Kettenkarussell", "Autoscooter", "Zuckerwatte", "Geisterfahrer", "Stau", "Blitzer", "Strafzettel", "Führerschein", "Parklücke", "Einbahnstraße", "Kreisverkehr", "Ölwechsel", "Gelbes Trikot", "Überholmanöver", "Bierdeckel", "Polonaise", "Karaoke", "Luftgitarre", "Wackelpudding", "Frühjahrsputz", "Winterschlaf", "Dornröschen", "Aschenputtel", "Rumpelstilzchen", "Frau Holle", "Das tapfere Schneiderlein", "Sterntaler", "Der gestiefelte Kater", "Der Wolf und die sieben Geißlein", "Hase und Igel", "Seifenkiste", "Drahtesel", "Schneckentempo", "Pferdeschwanz", "Brillenschlange", "Tausendfüßler", "Schlüsselloch", "Mausefalle", "Bienenstock", "Maulwurfshügel", "Pusteblume", "Wasserfall", "Hühnerleiter", "Ritterrüstung", "Zahnfee", "Glücksrad", "Sonnenuhr", "Fischstäbchen", "Kuhglocke", "Pfeil und Bogen", "Schneckenhaus", "Taschenmesser", "Vogelkäfig", "Hundeleine", "Sonnenschirm", "Flaschenöffner", "Wolkenbruch", "Bauchredner", "Taschendieb", "Hellseher", "Zahnstocher", "Kaffeeklatsch", "Kuckucksei", "Eselsohr", "Ohrensessel", "Hasenfuß", "Hühnerstall", "Wanderdüne", "Geisterstunde", "Gruselkabinett", "Schneckenpost", "Glücksklee", "Hufschmied", "Notbremse", "Rettungsgasse", "Sonntagsfahrer", "Laufmasche", "Löwenmähne", "Krokodilstränen", "Hundeblick", "Spaßbremse", "Sandmännchen", "Feuerspucker", "Schwarzfahrer", "Leuchtturmwärter", "Fensterputzer"],
+rede:["Schmetterlinge im Bauch", "Tomaten auf den Augen", "Den Nagel auf den Kopf treffen", "Ins Fettnäpfchen treten", "Mit dem Kopf durch die Wand", "Auf Wolke sieben", "Ein Brett vor dem Kopf", "Das fünfte Rad am Wagen", "Morgenstund hat Gold im Mund", "Hahn im Korb", "Daumen drücken", "Die Katze aus dem Sack lassen", "Schwein haben", "Zwei Fliegen mit einer Klappe", "Die Kuh vom Eis holen", "Kalte Füße bekommen", "Unter einer Decke stecken", "Jemandem einen Bären aufbinden", "Etwas durch die Blume sagen", "Den Kopf in den Sand stecken", "Alles in Butter", "Das ist nicht mein Bier", "Die Nadel im Heuhaufen", "Wie ein Elefant im Porzellanladen", "Mit dem falschen Fuß aufstehen", "Auf großem Fuß leben", "Ein Auge zudrücken", "Jemandem auf den Schlips treten", "Bauklötze staunen", "Grünes Licht geben", "Auf dem Holzweg sein", "Eine Extrawurst", "Wolf im Schafspelz", "Der Apfel fällt nicht weit vom Stamm", "Lügen haben kurze Beine", "Viele Köche verderben den Brei"],
+schwaeb:["Spätzle", "Maultaschen", "Brezga (Brezel)", "Kehrwoche", "Häusle (Haus)", "Gsälzbrot (Marmeladenbrot)", "Grombiera (Kartoffeln)", "Schupfnudeln", "Ofenschlupfer", "Zwiebelrostbraten", "Linsen mit Spätzle", "Laugenweckle", "Saitenwürstle (Wiener Würstchen)", "Hefezopf", "Gugelhopf", "Moscht (Apfelmost)", "Viertele (Glas Wein)", "Besenwirtschaft", "Kehrschaufel", "Fasnet", "Narrensprung", "Hexenmaske", "Häs (Fasnetskostüm)", "Bruddler (Nörgler)", "Muggaseggele (winzig kleines Stück)", "Gruscht (Kram, Gerümpel)", "Schlotzer (Schnuller)", "Gutsle (Weihnachtsplätzchen)", "Dabbes (Tollpatsch)", "Bobbele (Baby)", "Schätzle (Schatz)", "Breschtling (Erdbeeren)", "Kirschplotzer (Kirschkuchen)", "Gugg (Tüte)", "Kandel (Dachrinne)", "Gockel (Hahn)", "Bettflasch (Wärmflasche)", "Zwetschgadatschi (Pflaumenkuchen)", "Wengerter (Weinbauer)", "Wasen (Volksfest)", "Schwäbische Alb", "Bodensee", "Fernsehturm", "Ulmer Münster", "Stocherkahn", "Bollenhut", "Grasdackel (Grünschnabel)", "Schaffe, schaffe, Häusle baue", "Net gschimpft isch gnug globt", "Mir kennet älles außer Hochdeutsch", "Des isch mir wurscht"]};
+const PARTY=["Kater", "Schnapsidee", "Kneipentour", "Junggesellenabschied", "Polterabend", "Flaschendrehen", "Bierbauch", "Bierpong", "Filmriss", "Sektdusche", "Champagnerpyramide", "Cocktailschirmchen", "Zapfhahn", "Bierfass", "Ballermann", "Animateur", "Schlagerparty", "Discokugel", "Nebelmaschine", "Türsteher", "Tanzfläche", "Luftgitarre", "Karaoke", "Polonaise", "Konfetti", "Katerfrühstück", "Rollmops", "Konterbier", "Absacker", "Gartenparty", "Grillmeister", "Feuerzangenbowle", "Glühweinstand", "Oktoberfest", "Maßkrug", "Dirndl", "Lederhose", "Schnapsglas", "Flachmann", "Korkenzieher", "Sektkorken", "Partyhut", "Vorglühen", "Happy Hour", "Whirlpool", "Arschbombe", "Tattoo auf dem Hintern", "Bademantel", "Taxi nach Hause", "Erstes Date", "Blind Date", "Liebesbrief", "Heiratsantrag", "Verlobungsring", "Flitterwochen", "Brautstrauß", "Strumpfband", "Schwiegermutter", "Ehekrach", "Rosenkrieg", "Seitensprung", "Liebeskummer", "Candle-Light-Dinner", "Dating-App", "Speed-Dating", "Pantoffelheld", "Wasserbett", "Himmelbett", "Schnarchen", "Doppelbett", "Eifersucht", "Liebesschloss", "Trauzeuge", "Hochzeitstorte", "Babybauch", "Windeln wechseln", "Montagmorgen", "Chef", "Großraumbüro", "Homeoffice", "Videokonferenz", "Mikro stummgeschaltet", "Überstunden", "Feierabend", "Feierabendbier", "Gehaltserhöhung", "Kündigung", "Betriebsausflug", "Weihnachtsfeier", "Papierstau", "Steuererklärung", "Mittagspause", "Kantinenessen", "Dienstwagen", "Parkplatzsuche", "Nachbarschaftsstreit", "Putzplan", "Wäscheberg", "Spülmaschine", "Staubsaugerroboter", "Midlife-Crisis", "Glatze", "Rückenschmerzen", "Lesebrille", "Fitnessstudio", "Neujahrsvorsatz", "Diät", "Couchpotato", "Fernbedienung", "Schwiegereltern-Besuch", "Handwerker", "Baumarkt", "Möbel aufbauen", "Schlummertaste", "Morgenmuffel", "Sonnenbrand", "Badelatschen mit Socken", "Grillparty", "Selfie-Stick", "Gruppenfoto", "Partyschreck", "Spielverderber", "Kopfschmerztablette", "Einen über den Durst trinken", "Die Puppen tanzen lassen", "Auf die Pauke hauen", "Das Tanzbein schwingen", "Unter den Tisch trinken", "Im siebten Himmel", "Jemandem schöne Augen machen", "Unter dem Pantoffel stehen", "Einen Korb bekommen", "Auf Wolke sieben", "Den Kopf verdrehen", "Schmetterlinge im Bauch", "Blau sein wie ein Veilchen", "Luftkuss", "Kussmund", "Zwinker-Smiley", "Rettungsschwimmer", "Bauchtanz", "High Heels", "Minirock", "Hotpants", "Federboa", "Pärchenabend", "Kuschelparty", "Mitternachtsbad", "Zimmerservice", "Anmachspruch", "Telefonnummer auf der Serviette", "Muskelprotz", "Waschbrettbauch", "Herzförmiges Bett", "Hüftschwung", "Brusthaar", "Liebesbrief mit Lippenstift", "Kuss unter dem Mistelzweig", "Sauna-Aufguss", "Feuerwehrmann-Kalender", "Herz-Whirlpool", "Liebesnest", "Schaumparty", "Badehose verloren", "Tanga-Bräune", "Nacktschnecke", "Seidenbettwäsche", "Sexy Weihnachtsmann", "Morgen danach", "Rosenblätter auf dem Bett", "Bitte-nicht-stören-Schild", "Polizei-Kostüm", "Krankenschwester-Kostüm", "Herzchen-Boxershorts", "Erdbeeren mit Sahne", "Champagner im Bett", "Sekt in der Badewanne"];
+const PARTYX=["Strip-Poker", "Tabledance", "Wet-T-Shirt-Contest", "Nacktbaden", "Hochzeitsnacht", "Knutschfleck", "Zungenkuss", "Löffelchenstellung", "Walk of Shame", "One-Night-Stand", "Handschellen", "Schäferstündchen", "Bettgeflüster", "Reizwäsche", "Kondom", "Striptease", "Pole-Dance", "Lapdance", "Dessous", "Tanga", "Push-up-BH", "Strapse", "Quickie", "Fesselspiele", "Augenbinde", "Peitsche", "Lack und Leder", "Swingerclub", "FKK-Strand", "Massageöl", "Rotlichtviertel", "Männerstrip", "Kamasutra", "Klaps auf den Po", "Lippenstift am Hemdkragen", "Schlafzimmerblick", "Liebesschaukel", "Bunny-Kostüm", "Doktorspiele", "Spiegel an der Decke", "Leopardenslip", "Badewanne zu zweit", "Gemeinsam duschen", "Pool-Boy", "Körperbemalung", "Aktzeichnen", "Rutschendes Saunahandtuch", "Matratzensport", "Quietschendes Bett", "Nachbarn klopfen an die Wand", "Netzstrümpfe", "Oben ohne", "Nacktyoga", "Plüsch-Handschellen", "Sexy Bauarbeiter", "Hüllenlos", "Massage zu zweit", "Vibrator", "Liebeskugeln", "Sexshop", "Erotikmesse", "Strip-Club", "Peepshow", "Potenzpille", "Morgenlatte", "Penis-Strohhalm", "Gummipuppe", "Nacktselfie", "Sexting", "Pornobalken", "Busenwunder", "Nippel-Tassel", "Nippelpiercing", "Hintern versohlen", "Domina", "Latexanzug", "Tantra-Massage", "Dreier", "Missionarsstellung", "Reiterstellung", "Bettgymnastik", "Fummeln im Kino", "Knutschen auf dem Rücksitz", "Rammelnde Hasen", "Unterhose am Kronleuchter", "Hosenstall offen", "Bauarbeiterdekolleté", "Herrenbesuch", "Damenbesuch", "Silikonbrüste", "Sexy Selfie", "Schlüsselparty", "Wilde Hochzeitsnacht", "Erwischt im Schlafzimmer", "Liebesspiel im Heuhaufen", "Nackt im Aufzug", "Body-Shot"];
+const HINT={};WORDS.rede.forEach(w=>HINT[w]="Redewendung");WORDS.schwaeb.forEach(w=>HINT[w]="Schwäbisch");["Schaffe, schaffe, Häusle baue", "Net gschimpft isch gnug globt", "Mir kennet älles außer Hochdeutsch", "Des isch mir wurscht"].forEach(w=>HINT[w]="Schwäbische Redewendung");["Einen über den Durst trinken", "Die Puppen tanzen lassen", "Auf die Pauke hauen", "Das Tanzbein schwingen", "Unter den Tisch trinken", "Im siebten Himmel", "Jemandem schöne Augen machen", "Unter dem Pantoffel stehen", "Einen Korb bekommen", "Auf Wolke sieben", "Den Kopf verdrehen", "Schmetterlinge im Bauch", "Blau sein wie ein Veilchen"].forEach(w=>HINT[w]="Redewendung");["Rotkäppchen", "Schneewittchen", "Hänsel und Gretel", "Der Froschkönig", "Bremer Stadtmusikanten", "Rapunzel", "Dornröschen", "Aschenputtel", "Rumpelstilzchen", "Frau Holle", "Das tapfere Schneiderlein", "Sterntaler", "Der gestiefelte Kater", "Der Wolf und die sieben Geißlein", "Hase und Igel"].forEach(w=>HINT[w]="Märchen");
+{const seenW=new Set();for(const l of ["leicht","mittel","schwer","rede","schwaeb"])WORDS[l]=WORDS[l].filter(w=>{const k=w.toLowerCase();if(seenW.has(k))return false;seenW.add(k);return true})}
+const KIDS=[{"w": "Hund", "e": "🐶", "c": "Tier", "p": 7202}, {"w": "Katze", "e": "🐱", "c": "Tier", "p": 2406}, {"w": "Maus", "e": "🐭", "c": "Tier", "p": 2546}, {"w": "Hase", "e": "🐰", "c": "Tier", "p": 17265}, {"w": "Bär", "e": "🐻", "c": "Tier", "p": 2488}, {"w": "Löwe", "e": "🦁", "c": "Tier", "p": 25187}, {"w": "Tiger", "e": "🐯", "c": "Tier", "p": 2590}, {"w": "Kuh", "e": "🐮", "c": "Tier", "p": 2609}, {"w": "Schwein", "e": "🐷", "c": "Tier", "p": 24972}, {"w": "Frosch", "e": "🐸", "c": "Tier", "p": 28473}, {"w": "Affe", "e": "🐵", "c": "Tier", "p": 2477}, {"w": "Huhn", "e": "🐔", "c": "Tier", "p": 2403}, {"w": "Küken", "e": "🐤", "c": "Tier", "p": 2533}, {"w": "Pinguin", "e": "🐧", "c": "Tier", "p": 3243}, {"w": "Ente", "e": "🦆", "c": "Tier", "p": 28479}, {"w": "Eule", "e": "🦉", "c": "Tier", "p": 2671}, {"w": "Pferd", "e": "🐴", "c": "Tier", "p": 2294}, {"w": "Einhorn", "e": "🦄", "c": "Tier", "p": 6237}, {"w": "Biene", "e": "🐝", "c": "Tier", "p": 2239}, {"w": "Schmetterling", "e": "🦋", "c": "Tier", "p": 2465}, {"w": "Schnecke", "e": "🐌", "c": "Tier", "p": 2685}, {"w": "Marienkäfer", "e": "🐞", "c": "Tier", "p": 2924}, {"w": "Spinne", "e": "🕷️", "c": "Tier", "p": 38275}, {"w": "Schildkröte", "e": "🐢", "c": "Tier", "p": 2596}, {"w": "Schlange", "e": "🐍", "c": "Tier", "p": 2568}, {"w": "Dino", "e": "🦕", "c": "Tier", "p": 2738}, {"w": "Wal", "e": "🐳", "c": "Tier", "p": 2268}, {"w": "Fisch", "e": "🐟", "c": "Tier", "p": 2520}, {"w": "Krake", "e": "🐙", "c": "Tier", "p": 26350}, {"w": "Elefant", "e": "🐘", "c": "Tier", "p": 2372}, {"w": "Giraffe", "e": "🦒", "c": "Tier", "p": 2437}, {"w": "Igel", "e": "🦔", "c": "Tier", "p": 26829}, {"w": "Krokodil", "e": "🐊", "c": "Tier", "p": 2343}, {"w": "Hai", "e": "🦈", "c": "Tier", "p": 2589}, {"w": "Schaf", "e": "🐑", "c": "Tier", "p": 2489}, {"w": "Fuchs", "e": "🦊", "c": "Tier", "p": 2623}, {"w": "Apfel", "e": "🍎", "c": "Essen", "p": 2462}, {"w": "Banane", "e": "🍌", "c": "Essen", "p": 2530}, {"w": "Birne", "e": "🍐", "c": "Essen", "p": 2561}, {"w": "Erdbeere", "e": "🍓", "c": "Essen", "p": 2400}, {"w": "Kirschen", "e": "🍒", "c": "Essen", "p": 2329}, {"w": "Trauben", "e": "🍇", "c": "Essen", "p": 3247}, {"w": "Zitrone", "e": "🍋", "c": "Essen", "p": 3022}, {"w": "Melone", "e": "🍉", "c": "Essen", "p": 2557}, {"w": "Karotte", "e": "🥕", "c": "Essen", "p": 2619}, {"w": "Brezel", "e": "🥨", "c": "Essen", "p": 39058}, {"w": "Brot", "e": "🍞", "c": "Essen", "p": 2494}, {"w": "Käse", "e": "🧀", "c": "Essen", "p": 2541}, {"w": "Ei", "e": "🥚", "c": "Essen", "p": 2427}, {"w": "Pizza", "e": "🍕", "c": "Essen", "p": 2527}, {"w": "Pommes", "e": "🍟", "c": "Essen", "p": 8653}, {"w": "Eis", "e": "🍦", "c": "Essen", "p": 3348}, {"w": "Kuchen", "e": "🍰", "c": "Essen", "p": 26304}, {"w": "Lolli", "e": "🍭", "c": "Essen", "p": 2701}, {"w": "Keks", "e": "🍪", "c": "Essen", "p": 3331}, {"w": "Würstchen", "e": "🌭", "c": "Essen", "p": 6647}, {"w": "Tomate", "e": "🍅", "c": "Essen", "p": 2594}, {"w": "Gurke", "e": "🥒", "c": "Essen", "p": 2847}, {"w": "Mais", "e": "🌽", "c": "Essen", "p": 36287}, {"w": "Auto", "e": "🚗", "c": "Fahrzeug", "p": 2339}, {"w": "Bus", "e": "🚌", "c": "Fahrzeug", "p": 38090}, {"w": "Zug", "e": "🚂", "c": "Fahrzeug", "p": 2603}, {"w": "Flugzeug", "e": "✈️", "c": "Fahrzeug", "p": 2264}, {"w": "Schiff", "e": "🚢", "c": "Fahrzeug", "p": 6932}, {"w": "Fahrrad", "e": "🚲", "c": "Fahrzeug", "p": 2277}, {"w": "Feuerwehr", "e": "🚒", "c": "Fahrzeug", "p": 4925}, {"w": "Polizeiauto", "e": "🚓", "c": "Fahrzeug", "p": 3426}, {"w": "Krankenwagen", "e": "🚑", "c": "Fahrzeug", "p": 2251}, {"w": "Traktor", "e": "🚜", "c": "Fahrzeug", "p": 2600}, {"w": "Rakete", "e": "🚀", "c": "Fahrzeug", "p": 2344}, {"w": "Hubschrauber", "e": "🚁", "c": "Fahrzeug", "p": 2421}, {"w": "Segelboot", "e": "⛵", "c": "Fahrzeug", "p": 8714}, {"w": "Roller", "e": "🛴", "c": "Fahrzeug", "p": 2508}, {"w": "Rennauto", "e": "🏎️", "c": "Fahrzeug", "p": 5070}, {"w": "Lastwagen", "e": "🚚", "c": "Fahrzeug", "p": 2306}, {"w": "Ball", "e": "⚽", "c": "Spielzeug", "p": 3241}, {"w": "Teddy", "e": "🧸", "c": "Spielzeug", "p": 4945}, {"w": "Luftballon", "e": "🎈", "c": "Spielzeug", "p": 2408}, {"w": "Trommel", "e": "🥁", "c": "Spielzeug", "p": 2578}, {"w": "Würfel", "e": "🎲", "c": "Spielzeug", "p": 2731}, {"w": "Geschenk", "e": "🎁", "c": "Spielzeug", "p": 3149}, {"w": "Krone", "e": "👑", "c": "Spielzeug", "p": 25016}, {"w": "Gitarre", "e": "🎸", "c": "Spielzeug", "p": 2417}, {"w": "Sonne", "e": "☀️", "c": "Natur", "p": 2798}, {"w": "Mond", "e": "🌙", "c": "Natur", "p": 2933}, {"w": "Stern", "e": "⭐", "c": "Natur", "p": 2752}, {"w": "Wolke", "e": "☁️", "c": "Natur", "p": 2883}, {"w": "Regen", "e": "🌧️", "c": "Natur", "p": 3123}, {"w": "Regenbogen", "e": "🌈", "c": "Natur", "p": 2986}, {"w": "Schneemann", "e": "⛄", "c": "Natur", "p": 3131}, {"w": "Blitz", "e": "⚡", "c": "Natur", "p": 2819}, {"w": "Baum", "e": "🌳", "c": "Natur", "p": 3057}, {"w": "Tannenbaum", "e": "🎄", "c": "Natur", "p": 3051}, {"w": "Blume", "e": "🌷", "c": "Natur", "p": 3102}, {"w": "Kaktus", "e": "🌵", "c": "Natur", "p": 3070}, {"w": "Pilz", "e": "🍄", "c": "Natur", "p": 8328}, {"w": "Blatt", "e": "🍁", "c": "Natur", "p": 5077}, {"w": "Berg", "e": "⛰️", "c": "Natur", "p": 2909}, {"w": "Feuer", "e": "🔥", "c": "Natur", "p": 4654}, {"w": "Haus", "e": "🏠", "c": "Zuhause", "p": 2317}, {"w": "Bett", "e": "🛏️", "c": "Zuhause", "p": 2304}, {"w": "Glühbirne", "e": "💡", "c": "Zuhause", "p": 2285}, {"w": "Uhr", "e": "🕛", "c": "Zuhause", "p": 29468}, {"w": "Schlüssel", "e": "🔑", "c": "Zuhause", "p": 2451}, {"w": "Buch", "e": "📖", "c": "Zuhause", "p": 25191}, {"w": "Schere", "e": "✂️", "c": "Zuhause", "p": 2591}, {"w": "Brille", "e": "👓", "c": "Zuhause", "p": 3329}, {"w": "Telefon", "e": "☎️", "c": "Zuhause", "p": 2585}, {"w": "Tasse", "e": "☕", "c": "Zuhause", "p": 9091}, {"w": "Löffel", "e": "🥄", "c": "Zuhause", "p": 2362}, {"w": "Kerze", "e": "🕯️", "c": "Zuhause", "p": 6242}, {"w": "Regenschirm", "e": "☂️", "c": "Zuhause", "p": 2500}, {"w": "Herz", "e": "❤️", "c": "Zuhause", "p": 4613}, {"w": "Hut", "e": "🎩", "c": "Kleidung", "p": 2572}, {"w": "Schuh", "e": "👟", "c": "Kleidung", "p": 32923}, {"w": "Socke", "e": "🧦", "c": "Kleidung", "p": 8339}, {"w": "Mütze", "e": "🧢", "c": "Kleidung", "p": 39395}, {"w": "Hose", "e": "👖", "c": "Kleidung", "p": 2565}, {"w": "T-Shirt", "e": "👕", "c": "Kleidung", "p": 2309}, {"w": "Kleid", "e": "👗", "c": "Kleidung", "p": 2613}, {"w": "Handschuh", "e": "🧤", "c": "Kleidung", "p": 2927}, {"w": "Schal", "e": "🧣", "c": "Kleidung", "p": 2290}];
+const CATP={"Tier": 6901, "Essen": 4610, "Fahrzeug": 34461, "Spielzeug": 9813, "Natur": 20389, "Zuhause": 2317, "Kleidung": 7233};
+const CATS={Tier:"🐾 Tier",Essen:"🍎 Essen",Fahrzeug:"🚗 Fahrzeug",Spielzeug:"🧸 Spielzeug",Natur:"🌳 Natur",Zuhause:"🏠 Zuhause",Kleidung:"👕 Kleidung"};
+function pic(id,emo,cls){return id?`<img class="${cls}" src="pics/${id}.png" alt="${esc(emo||"")}" onerror="this.outerHTML=this.alt">`:esc(emo||"")}
+function preloadPics(){if(preloadPics.d)return;preloadPics.d=1;KIDS.map(k=>k.p).concat(Object.values(CATP)).forEach(id=>{const i=new Image();i.src="pics/"+id+".png"})}
+const COLORS=["#fff6e0","#ffc928","#ff7a1a","#ff4d4d","#6ee7ff","#7dff6a","#ff8ad8"];
+const BG="#0e2433";
+
+/* ---------- Helfer ---------- */
+const $=id=>document.getElementById(id);
+const now=()=>Date.now();
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r4=v=>Math.round(v*10000)/10000;
+
+/* ---------- Ansicht wählen ---------- */
+const ssGet=()=>{try{return sessionStorage.getItem("rm_view")||""}catch(e){return""}};
+const ssSet=v=>{try{v?sessionStorage.setItem("rm_view",v):sessionStorage.removeItem("rm_view")}catch(e){}};
+(function(){const q=new URLSearchParams(location.search),r=q.get("r");if(!/^\d{4}$/.test(r||""))return;
+  try{localStorage.setItem("rm_join",JSON.stringify(r))}catch(e){}
+  try{history.replaceState(null,"",location.pathname+"#maler")}catch(e){}})();
+function pickView(){let h=(location.hash||"").slice(1);if(h!=="maler"&&h!=="tv")h=ssGet();document.body.dataset.view=(h==="maler"||h==="tv")?h:"landing"}
+pickView();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;e.preventDefault();const v=b.dataset.go;ssSet(v);
+  try{history.replaceState(null,"",location.pathname+location.search+(v?"#"+v:""))}catch(_){}
+  location.reload()});
+const VIEW=document.body.dataset.view;
+addEventListener("hashchange",()=>{const h=(location.hash||"").slice(1)||"landing";if(h!==VIEW)location.reload()});
+const base=location.href.split("#")[0];
+
+/* ---------- Verbindung Maler <-> TV ---------- */
+let chan=null;try{chan=new BroadcastChannel("ratemaler-v1")}catch(e){}
+const peers=new Set(),SID=Math.random().toString(36).slice(2,8),seen=new Set();let NQ=0;
+let ACT=0;
+function send(m){
+  m=Object.assign({q:SID+(++NQ),src:SID,act:ACT},m);
+  if(chan){try{chan.postMessage(m)}catch(e){}}
+  else lsSet("rm_msg",{m,n:Math.random()});
+  for(const c of CONNS){if(c.open){try{c.send(m)}catch(e){}}}
+  for(const w of peers){try{w.postMessage({rm:1,m},"*")}catch(e){}}
+  if(VIEW==="tv"&&window.parent!==window){try{window.parent.postMessage({rm:1,m},"*")}catch(e){}}
+}
+function listen(fn0){
+  const fn=(m,src)=>{if(!m)return;if(m.q){if(seen.has(m.q))return;seen.add(m.q);if(seen.size>4000)seen.clear()}fn0(m,src)};
+  if(chan)chan.onmessage=e=>fn(e.data);
+  addEventListener("storage",e=>{if(e.key==="rm_msg"&&e.newValue){try{fn(JSON.parse(e.newValue).m)}catch(_){}}});
+  addEventListener("message",e=>{if(e.data&&e.data.rm)fn(e.data.m,e.source)});
+  netHandlers.push(fn);
+}
+/* ---------- Verbindung zwischen Geräten (WebRTC über PeerJS) ---------- */
+const CONNS=new Set(),netHandlers=[];
+const PRE="ratemaler-j87-",PEEROPT=window.RM_PEER||{};
+const isCode=c=>/^\d{4}$/.test(c||"");
+function setConn(on,off){document.querySelectorAll(".conn").forEach(e=>{e.textContent=on?"● verbunden":(off||"○ nur lokal");e.classList.toggle("on",on)})}
+const connUp=()=>[...CONNS].some(c=>c.open);
+function attach(c,onData,onUp,onDown){
+  const drop=()=>{if(!CONNS.delete(c))return;try{c.close()}catch(e){}onDown()};
+  c.drop=drop;c.last=Date.now();CONNS.add(c);
+  let up=false;const open=()=>{if(up)return;up=true;c.last=Date.now();onUp(c)};
+  c.on("open",open);if(c.open)open();
+  c.on("data",m=>{c.last=Date.now();if(!m||m.t==="ping")return;onData(m,c)});
+  c.on("close",drop);c.on("error",drop);
+}
+const deliver=m=>netHandlers.forEach(f=>f(m));
+function ping(){for(const c of CONNS)if(c.open){try{c.send({t:"ping"})}catch(e){}}}
+
+function tvNet(){
+  let code=lsGet("rm_code",""),peer=null,tries=0,timer=0,hidden=false,had=false,lostAt=0,open=false;
+  const newCode=()=>String(1000+Math.floor(Math.random()*9000));
+  if(!isCode(code))code=newCode();
+  const card=$("joinCard"),chip=$("roomChip");
+  const show=on=>card.classList.toggle("show",on);
+  function paint(){
+    const url=location.origin+location.pathname+"?r="+code+"#maler";
+    const q=qrcode(0,"M");q.addData(url);q.make();
+    $("joinQr").innerHTML=q.createSvgTag({scalable:true,margin:2});$("joinQr").dataset.url=url;
+    $("joinCode").textContent=code;chip.textContent="Raum "+code;chip.style.display="inline-block";
+  }
+  const restart=ms=>{clearTimeout(timer);timer=setTimeout(start,ms)};
+  function start(){
+    if(peer){const old=peer;peer=null;try{old.destroy()}catch(e){}}
+    const p=peer=new Peer(PRE+code,PEEROPT);
+    p.on("open",()=>{if(p!==peer)return;open=true;tries=0;lsSet("rm_code",code);paint();$("joinStat").textContent="Warte auf den Maler …";if(!connUp()&&!hidden&&!had)show(true)});
+    p.on("connection",c=>attach(c,(m,from)=>{
+        if((m.t==="state"||m.t==="full")&&CONNS.size>1)for(const o of CONNS)if(o!==from&&o.open)o.send(m);
+        deliver(m)},
+      ()=>{had=true;setConn(true);show(false);document.dispatchEvent(new Event("rm-room"))},
+      ()=>{if(!connUp()){setConn(false);lostAt=Date.now()}}));
+    p.on("disconnected",()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected){try{p.reconnect()}catch(e){restart(1000)}}},2000));
+    p.on("error",e=>{if(p!==peer)return;
+      if(e.type==="unavailable-id"){if(++tries>5){code=newCode();tries=0}restart(2000);return}
+      $("joinStat").textContent="Keine Verbindung zum Vermittlungsdienst – neuer Versuch …";
+      if(!open&&!hidden)show(true);
+      setTimeout(()=>{if(p===peer&&p.destroyed)restart(1000)},2000)});
+  }
+  chip.onclick=()=>{hidden=false;show(!card.classList.contains("show"))};
+  $("joinHide").onclick=()=>{hidden=true;show(false)};
+  if(chan)chan.addEventListener("message",e=>{const t=e.data&&e.data.t;if(!had&&(t==="state"||t==="full")){had=true;show(false)}});
+  setInterval(()=>{ping();for(const c of [...CONNS])if(Date.now()-c.last>12000)c.drop();
+    if(lostAt&&!connUp()&&!hidden&&Date.now()-lostAt>15000){show(true);lostAt=0}},2000);
+  addEventListener("pagehide",()=>{try{peer&&peer.destroy()}catch(e){}});
+  paint();start();
+}
+
+function malerNet(){
+  let code=lsGet("rm_join",""),peer=null,gen=0,next=0;
+  const msg=t=>{$("joinMsg").textContent=t};
+  const off=()=>code?"○ verbinde …":"○ nur lokal";
+  function teardown(){gen++;for(const c of [...CONNS]){CONNS.delete(c);try{c.close()}catch(e){}}if(peer){try{peer.destroy()}catch(e){}peer=null}}
+  function connect(){
+    teardown();if(!isCode(code))return;
+    const g=gen;next=Date.now()+9000;setConn(false,off());msg("Suche Fernseher "+code+" …");
+    const p=peer=new Peer(PEEROPT);
+    p.on("open",()=>{if(g!==gen||CONNS.size)return;
+      attach(p.connect(PRE+code,{reliable:true}),deliver,
+        ()=>{if(g!==gen)return;setConn(true);msg("Verbunden mit Fernseher "+code+".");$("joinDlg").classList.remove("show");document.dispatchEvent(new Event("rm-room"))},
+        ()=>{if(g!==gen)return;setConn(false,off());next=Date.now()+1000})});
+    p.on("error",e=>{if(g!==gen||connUp())return;
+      msg(e.type==="peer-unavailable"?"Kein Fernseher mit Code "+code+" gefunden. Neuer Versuch …":"Keine Verbindung ("+e.type+"). Neuer Versuch …");next=Date.now()+2500});
+  }
+  const openDlg=()=>{$("fCode").value=code;$("joinDlg").classList.add("show")};
+  document.addEventListener("click",e=>{if(e.target.closest("[data-join],.conn"))openDlg()});
+  $("bJoin").onclick=()=>{const v=$("fCode").value.trim();if(!isCode(v)){msg("Bitte genau 4 Ziffern eingeben.");return}code=v;lsSet("rm_join",code);$("fCode").blur();connect()};
+  $("fCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("bJoin").click()});
+  $("bJoinX").onclick=()=>$("joinDlg").classList.remove("show");
+  const check=()=>{for(const c of [...CONNS])if(c.open&&Date.now()-c.last>7000)c.drop();
+    if(isCode(code)&&!connUp()&&Date.now()>=next)connect()};
+  setInterval(()=>{ping();check()},1500);
+  addEventListener("online",()=>{next=0});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!connUp())next=0;check()}});
+  addEventListener("pagehide",teardown);
+  addEventListener("pageshow",e=>{if(e.persisted){next=0;check()}});
+  connect();
+}
+
+/* ---------- Leinwand ---------- */
+function makeCanvas(cv){
+  const ctx=cv.getContext("2d");let strokes=[];
+  function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));redraw()}
+  function seg(s,i){
+    const W=cv.width,H=cv.height,p=s.p[i],q=s.p[i-1]||p;
+    ctx.strokeStyle=s.e?BG:s.c;ctx.lineWidth=Math.max(1,s.e?.035*W:s.w*W);ctx.lineCap="round";ctx.lineJoin="round";
+    if(!s.e){ctx.shadowColor=s.c;ctx.shadowBlur=s.w*W*.8}else ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(q[0]*W,q[1]*H);ctx.lineTo(p[0]*W+(q===p?.01:0),p[1]*H);ctx.stroke();
+  }
+  function redraw(){ctx.shadowBlur=0;ctx.fillStyle=BG;ctx.fillRect(0,0,cv.width,cv.height);for(const s of strokes)for(let i=0;i<s.p.length;i++)seg(s,i)}
+  new ResizeObserver(size).observe(cv);
+  return{get strokes(){return strokes},set(a){strokes=a;redraw()},start(s){strokes.push(s);seg(s,0)},
+    add(id,pts){const s=strokes.find(x=>x.id===id);if(!s)return;for(const p of pts){s.p.push(p);seg(s,s.p.length-1)}},
+    clear(){strokes=[];redraw()},undo(){strokes.pop();redraw()},redraw};
+}
+
+/* ---------- Töne ---------- */
+let AC=null,tvSound=false;
+function beep(f,d,type="square",vol=.08,delay=0){
+  if(!tvSound||!AC)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const sndOk=()=>{beep(660,.12);beep(990,.22,"square",.08,.12)};
+const sndBad=()=>{beep(180,.45,"sawtooth",.07)};
+const sndTick=()=>beep(1200,.05,"sine",.05);
+const sndGo=()=>{beep(523,.1);beep(659,.1,"square",.08,.1);beep(784,.2,"square",.08,.2)};
+const sndParty=()=>{[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.16,"square",.08,i*.13))};
+const SFX={ok:sndOk,bad:sndBad,tick:sndTick,go:sndGo,party:sndParty};
+function sfx(k){if(VIEW==="maler"&&S.sound)send({t:"snd",k,at:Date.now()})}
+
+/* ---------- Einstellungen & Spiel ---------- */
+const DEF={title:"Die Ratemaler",a:"Team Rot",b:"Team Blau",mode:"beide",rounds:2,turn:90,sc:5,ss:30,pen:3,lv:[true,true,true,true,false],custom:"",penOnly:false,sound:true,catHint:true,party:false,drink:false,spicy:true};
+let S=Object.assign({},DEF,lsGet("rm_set",{}));
+let G=lsGet("rm_game",null)||{phase:"setup"};
+const names=()=>[S.a,S.b];
+const LVDEF=[true,true,true,true,false];const lvOn=i=>S.lv[i]===undefined?LVDEF[i]:S.lv[i]!==false;
+
+function pub(){const g=Object.assign({},G);if(G.toast)g.toastAge=now()-G.toast.ts;delete g.word;delete g.deck;delete g.used;delete g.kdeck;delete g.usedK;delete g.emoji;delete g.pic;g.choosing=!!G.choices;delete g.choices;const t=now();if(G.phase==="playing"&&!G.paused&&G.endsAt)g.remNow=Math.max(0,G.endsAt-t);if(G.flash)g.flashAge=t-G.flash.ts;return g}
+function stateMsg(){return{t:"state",S:{title:S.title,a:S.a,b:S.b,pen:S.pen,sound:S.sound,catHint:S.catHint!==false,party:!!S.party&&S.mode!=="kinder",drink:!!S.drink},G:pub()}}
+
+/* ============ TV ============ */
+if(VIEW==="tv"){
+  const C=makeCanvas($("tvcv"));let st=null,got=false,lastFlash=0,lastSec=-1;
+  let curSrc=null,curAct=-1;
+  function accept(m){
+    if(!m.src||m.t==="hello"||m.t==="hi")return false;
+    if(m.src===curSrc){curAct=Math.max(curAct,m.act||0);return true}
+    if((m.t==="state"||m.t==="full")&&(curSrc===null||(m.act||0)>curAct)){curSrc=m.src;curAct=m.act||0;if(m.t==="state"){got=false;setTimeout(()=>send({t:"hello"}),50)}return true}
+    return false;
+  }
+  listen(m=>{
+    if(!accept(m))return;
+    if(m.t==="full"){got=true;C.set(m.strokes||[]);st=m.state;localize(st);render()}
+    else if(m.t==="state"){got=true;st=m;localize(m);render();if(typeof m.nS==="number"&&m.nS!==C.strokes.length&&now()-lastAsk>2500){lastAsk=now();send({t:"hello"})}}
+    else if(m.t==="s0")C.start(m.s);
+    else if(m.t==="snd"){if(tvSound&&SFX[m.k]&&!(st&&st.S&&st.S.sound===false))SFX[m.k]()}
+    else if(m.t==="sx"){if(!C.strokes.some(x=>x.id===m.s.id)){C.strokes.push(m.s);C.redraw()}}
+    else if(m.t==="s1")C.add(m.id,m.p);
+    else if(m.t==="clr")C.clear();
+    else if(m.t==="undo")C.undo();
+  });
+  $("fsBtn").onclick=()=>{try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(r&&r.catch)r.catch(()=>{})}}catch(_){}};
+  function setSnd(on){tvSound=on;try{lsSet("rm_tvsnd",on)}catch(_){}const b=$("sndBtn");b.classList.toggle("on",on);b.classList.toggle("off",!on);b.textContent=on?"🔊 Ton":"🔈 Ton an"}
+  $("sndBtn").onclick=e=>{e.stopPropagation();
+    try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(_){}
+    if(!tvSound){setSnd(true);sndOk()}else setSnd(false)};
+  let idleT=0;const wake=()=>{$("tv").classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>$("tv").classList.add("idle"),3000)};addEventListener("mousemove",wake);wake();
+  const hello=()=>{if(!got)send({t:"hello"})};hello();setInterval(hello,1500);
+  document.addEventListener("rm-room",()=>{got=false;hello()});
+  if(window.parent===window)tvNet();
+  let lastAsk=0;
+  function render(){
+    if(!st)return;const g=st.G,s=st.S;document.body.classList.toggle("party",!!s.party);
+    document.querySelectorAll(".showTitle").forEach(e=>e.textContent=s.title);
+    $("tvAn").textContent=s.a;$("tvBn").textContent=s.b;
+    const sc=g.scores||[0,0];$("tvAs").textContent=sc[0];$("tvBs").textContent=sc[1];
+    const tr=g.turns&&g.turns[g.ti];const act=g.phase==="playing"||g.phase==="ready";
+    $("tvA").style.visibility=g.free&&!g.kidsMode?"hidden":"";$("tvB").style.visibility=g.free?"hidden":"";
+    if(g.kidsMode){$("tvAn").textContent="⭐ Sterne";$("tvAs").textContent=g.freeCount||0}
+    $("tvA").classList.toggle("on",!!(act&&tr&&tr.team===0));$("tvB").classList.toggle("on",!!(act&&tr&&tr.team===1));
+    $("bars").style.display=g.phase==="setup"?"block":"none";
+    const ov=$("tvOv");let h="";
+    if(g.phase==="setup")h=`<div class="card"><h2>Gleich geht's los!</h2><p>Die Spielleitung richtet die Sendung ein …</p></div>`;
+    else if(g.phase==="ready"&&tr)h=`<div class="card"><h2>${esc(names2(s)[tr.team])}</h2><p>${tr.type==="scharf"?"Verschärfte Runde – "+s.pen+" Minuspunkte pro verpasstem Begriff!":"Runde "+tr.round+" – raten, so viel ihr könnt!"}</p></div>`;
+    else if(g.phase==="end"){const w=sc[0]===sc[1]?"Unentschieden!":esc(names2(s)[sc[0]>sc[1]?0:1])+" gewinnt!";h=`<div class="card"><h2>${w}</h2><p style="font-size:min(8vh,6vw);font-weight:800">${sc[0]} : ${sc[1]}</p></div>`}
+    else if(g.paused)h=`<div class="card"><h2>Pause</h2></div>`;
+    else if(g.phase==="playing"&&g.choosing)h=`<div class="card"><h2>👆 Das Bild wird ausgesucht …</h2><p>Gleich geht's los mit dem Malen!</p></div>`;
+    ov.dataset.base=h;
+    const showCat=g.phase==="playing"&&!g.choosing&&g.cat&&s.catHint&&CATS[g.cat];
+    const hh=g.phase!=="playing"||g.choosing?"":g.hint?"Gesucht: "+g.hint:(showCat&&!g.kidsMode)?"Gesucht: "+CATS[g.cat]:"";
+    if(g.kidsMode)preloadPics();
+    $("tvCat").style.display=g.kidsMode?"flex":"none";const choosingK=g.kidsMode&&g.phase==="playing"&&g.choosing;$("tvCat").style.visibility=(showCat||choosingK)?"":"hidden";
+    if(choosingK&&$("tvCatImg").dataset.k!=="?"){$("tvCatImg").dataset.k="?";$("tvCatImg").innerHTML='<span class="chooseIco">👆</span>';$("tvCatT").textContent="Moment…";$("tvCatS").textContent="Bild wird ausgesucht"}$("tvB").style.display=g.kidsMode?"none":"";
+    if(showCat&&!choosingK&&g.kidsMode&&$("tvCatImg").dataset.k!==g.cat){$("tvCatImg").dataset.k=g.cat;$("tvCatImg").innerHTML=pic(CATP[g.cat],CATS[g.cat].split(" ")[0],"");$("tvCatT").textContent=g.cat;$("tvCatS").textContent="Gesucht"}$("tvHint").textContent=hh;$("tvHint").classList.toggle("show",!!hh);
+    const ax=g.turnStats||{};
+    $("tvAx").textContent=tr&&tr.team===0&&g.phase==="playing"?(ax.solved||0)+" erraten":"";
+    $("tvBx").textContent=tr&&tr.team===1&&g.phase==="playing"?(ax.solved||0)+" erraten":"";
+    $("tick1").textContent=g.kidsMode?(g.kid?"Ein Kind malt – alle raten mit!":"Alle raten mit – wir sammeln Sterne!"):g.free?`Freies Malen · ${g.freeCount||0} erraten`:g.phase==="playing"&&tr?(tr.type==="scharf"?`Verschärfte Runde · Begriff ${Math.min((g.scDone||0)+1,g.scTotal||0)} von ${g.scTotal||0}`:`Runde ${tr.round} · ${names2(s)[tr.team]} malt`):"Zeichnen – raten – gewinnen!";
+    $("tick2").textContent=g.free?"":g.turns?`Durchgang ${Math.min(g.ti+1,g.turns.length)} / ${g.turns.length}`:"";
+  }
+  function names2(s){return[s.a,s.b]}
+  let flashKey=null,flashAt=0,toastKey=null,toastAt=0;
+  function localize(m){const g=m.G,t=now();if(typeof g.remNow==="number")g.endsLocal=t+g.remNow;
+    if(g.toast){const k=g.toast.ts+g.toast.t;if(k!==toastKey){toastKey=k;toastAt=t-Math.min(g.toastAge||0,8000)}}
+    if(g.flash){const k=g.flash.ts+g.flash.w;if(k!==flashKey){flashKey=k;flashAt=t-Math.min(g.flashAge||0,5000)}}}
+  function frame(){
+    requestAnimationFrame(frame);if(!st)return;const g=st.G,ov=$("tvOv");
+    let h=ov.dataset.base||"";
+    if(g.flash&&now()-flashAt<(g.flash.k==="party"?3200:1800)&&g.phase==="playing"&&!g.paused){const f=g.flash;const lab=f.k==="party"?`🎉 ${f.n} Sterne! 🎉`:f.k==="ok"?(g.kidsMode?"Richtig! ⭐":"Richtig!"):f.k==="miss"?"Zeit um! −"+st.S.pen:"Übersprungen";h=(f.p?`<div class="flashPW">${pic(f.p,f.e,"flashP")}</div>`:f.e?`<div class="flashE">${esc(f.e)}</div>`:"")+`<div class="flash ${f.k==="party"?"ok party":f.k}">${lab}</div>`+(f.w?`<div class="flashWord">${esc(f.w)}</div>`:"")}
+    if(ov.innerHTML!==h){ov.innerHTML=h;ov.classList.toggle("show",!!h)}
+    let frac=0,secs="";
+    if(g.phase==="playing"&&!g.free){const rem=g.paused?g.remain:Math.max(0,(g.endsLocal||now())-now());frac=1-rem/g.dur;const sc=Math.ceil(rem/1000);secs=sc;$("tvSecs").classList.toggle("hot",sc<=10&&!g.paused)}
+    {const tt=g.toast&&st.S.drink&&now()-toastAt<7000?g.toast.t:"";const el=$("tvToast");if(el.textContent!==tt){el.textContent=tt;el.classList.toggle("show",!!tt)}}
+    $("tvSecs").textContent=secs;drawRing(frac,g.phase==="playing"&&!g.free);
+  }
+  let ringSize="";
+  function drawRing(frac,on){
+    const svg=$("ring"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+    const key=W+"x"+H;
+    if(ringSize!==key){ringSize=key;const i=Math.min(W,H)*.035,x=i,y=i,w=W-2*i,h=H-2*i,r=Math.min(W,H)*.08,cx=W/2;
+      const d=`M${cx} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
+      const sw=Math.min(W,H)*.03;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+      svg.innerHTML=`<path d="${d}" pathLength="60" fill="none" stroke="rgba(255,243,214,.18)" stroke-width="${sw}" stroke-dasharray="0.6 0.4"/><path id="lit" d="${d}" pathLength="60" fill="none" stroke="#ffc928" stroke-width="${sw}" stroke-dasharray="0 60" style="filter:drop-shadow(0 0 6px #ff7a1a)"/>`}
+    const k=on?Math.min(60,Math.floor(frac*60+1e-6)):0,lit=$("lit");
+    const da=k?Array(k).fill("0.6 0.4").join(" ")+" 0 61":"0 61";
+    if(lit.getAttribute("stroke-dasharray")!==da){lit.setAttribute("stroke-dasharray",da);{const pt=document.body.classList.contains("party");lit.setAttribute("stroke",frac>.83?(pt?"#ff2bd6":"#ff4d4d"):(pt?"#00e5ff":"#ffc928"))}}
+  }
+  frame();
+}
+
+/* ============ MALER ============ */
+if(VIEW==="maler"){
+  const C=makeCanvas($("mcv"));C.set(lsGet("rm_strokes",[]));
+  new ResizeObserver(()=>{const r=document.querySelector(".mbar").getBoundingClientRect();$("maler").style.setProperty("--barB",Math.round(r.bottom)+"px")}).observe(document.querySelector(".mbar"));
+  let tool={c:COLORS[0],w:.0035,e:false},cur=null,lastTick=-1,buf=[],bufId=null,bufT=0;
+  function flushPts(){clearTimeout(bufT);bufT=0;if(buf.length&&bufId){send({t:"s1",id:bufId,p:buf});buf=[]}}
+  document.addEventListener("pointerdown",()=>{ACT=Date.now()},true);
+  let otherT=0;
+  listen((m,src)=>{if(m.t==="hello"){if(src)peers.add(src);sendFull();return}
+    if((m.t==="state"||m.t==="full")&&m.src&&m.src!==SID&&(m.act||0)>ACT){$("mOther").style.display="";clearTimeout(otherT);otherT=setTimeout(()=>$("mOther").style.display="none",5000)}});
+  function sendFull(){flushPts();send({t:"full",state:stateMsg(),strokes:[]});for(const st of C.strokes)send({t:"sx",s:{id:st.id,c:st.c,w:st.w,e:st.e,p:st.p}})}
+  document.addEventListener("rm-room",()=>sendFull());
+  setInterval(()=>{if(!cur){send(Object.assign(stateMsg(),{nS:C.strokes.length}))}},2000);
+  function save(){lsSet("rm_game",G);render();send(stateMsg())}
+  const saveStrokes=()=>lsSet("rm_strokes",C.strokes);
+
+  /* Werkzeuge */
+  $("colors").innerHTML=COLORS.map((c,i)=>`<button class="sw${i?"":" on"}" data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("");
+  function paintTools(){document.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",!tool.e&&x.dataset.c===tool.c));document.querySelectorAll(".sz").forEach(x=>x.classList.toggle("on",!tool.e&&+x.dataset.s===tool.w));$("eraser").classList.toggle("on",tool.e)}
+  $("colors").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;tool.c=b.dataset.c;tool.e=false;paintTools()};
+  document.querySelectorAll(".sz").forEach(b=>b.onclick=()=>{tool.w=+b.dataset.s;tool.e=false;paintTools()});
+  $("eraser").onclick=()=>{tool.e=!tool.e;paintTools()};
+  $("undo").onclick=()=>{C.undo();send({t:"undo"});saveStrokes()};
+  let clearArm=0;
+  $("clear").onclick=()=>{if((G.kid||G.kidsMode)&&!clearArm){clearArm=setTimeout(()=>{clearArm=0;$("clear").textContent="Leeren"},3000);$("clear").textContent="Sicher?";return}
+    clearTimeout(clearArm);clearArm=0;$("clear").textContent="Leeren";C.clear();send({t:"clr"});saveStrokes()};
+  const SIZES={a:[.0035,.0055,.008],k:[.009,.014,.022]};
+  function applySizes(kid){const z=kid?SIZES.k:SIZES.a;document.querySelectorAll(".sz").forEach((b,i)=>{b.dataset.s=z[i];const d=Math.round(z[i]*(kid?900:1250));b.firstElementChild.style.width=b.firstElementChild.style.height=d+"px"});tool.w=kid?z[1]:z[0];tool.e=false;paintTools()}
+  $("kidBtn").onclick=()=>{if(G.phase!=="playing"&&G.phase!=="ready")return;G.kid=!G.kid;applySizes(G.kid);if(G.phase==="playing"){newWord();clearBoard()}save()};
+  $("kChoose").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)choose(+b.dataset.i)};
+
+  /* Zeichnen */
+  const cv=$("mcv");
+  const pt=e=>{const r=cv.getBoundingClientRect();return[r4(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))),r4(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))]};
+  const canDraw=()=>G.phase==="playing"&&!G.paused&&!G.choices;
+  cv.addEventListener("pointerdown",e=>{
+    if(!canDraw()||(S.penOnly&&e.pointerType==="touch"))return;e.preventDefault();
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    cur={id:Math.random().toString(36).slice(2,9),c:tool.c,w:tool.w,e:tool.e,p:[pt(e)],pid:e.pointerId};
+    const s={id:cur.id,c:cur.c,w:cur.w,e:cur.e,p:cur.p.slice()};C.start(s);cur.s=s;send({t:"s0",s:{id:s.id,c:s.c,w:s.w,e:s.e,p:s.p.slice()}});
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(!cur||e.pointerId!==cur.pid)return;e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const pts=[];let last=cur.s.p[cur.s.p.length-1];
+    for(const ev of (evs.length?evs:[e])){const q=pt(ev);if(Math.hypot(q[0]-last[0],q[1]-last[1])>=.0025){pts.push(q);last=q}}
+    if(!pts.length)return;
+    C.add(cur.id,pts);buf.push(...pts);bufId=cur.id;if(!bufT)bufT=setTimeout(flushPts,50);
+  });
+  const up=e=>{if(cur&&e.pointerId===cur.pid){flushPts();cur=null;saveStrokes()}};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  document.addEventListener("touchmove",e=>{if(e.target===cv)e.preventDefault()},{passive:false});
+
+  /* Spielablauf */
+  function buildTurns(){
+    const t=[],type=S.mode==="scharf"?"scharf":"normal";
+    for(let r=1;r<=S.rounds;r++){t.push({team:0,type,round:r});t.push({team:1,type,round:r})}
+    if(S.mode==="beide"){t.push({team:0,type:"scharf",round:"S"});t.push({team:1,type:"scharf",round:"S"})}
+    return t;
+  }
+  function buildDeck(){
+    let w=[];if(S.party){w=PARTY.concat(S.spicy!==false?PARTYX:[],lvOn(4)?WORDS.schwaeb:[]);w=[...new Set(w.concat(S.custom.split("\n").map(x=>x.trim()).filter(Boolean)))];const used=new Set(G.used||[]);let f=w.filter(x=>!used.has(x));if(!f.length){const recent=new Set((G.used||[]).slice(-Math.floor(w.length/3)));G.used=(G.used||[]).filter(x=>!w.includes(x));return shuffle(w.filter(x=>recent.has(x))).concat(shuffle(w.filter(x=>!recent.has(x))))}return shuffle(f)}["leicht","mittel","schwer","rede","schwaeb"].forEach((l,i)=>{if(lvOn(i))w=w.concat(WORDS[l])});
+    w=[...new Set(w.concat(S.custom.split("\n").map(x=>x.trim()).filter(Boolean)))];
+    const used=new Set(G.used||[]);let f=w.filter(x=>!used.has(x));
+    if(!f.length){const recent=new Set((G.used||[]).slice(-Math.floor(w.length/3)));G.used=[];
+      return shuffle(w.filter(x=>recent.has(x))).concat(shuffle(w.filter(x=>!recent.has(x))))}
+    return shuffle(f);
+  }
+  function nextWord(){if(!G.deck||!G.deck.length)G.deck=buildDeck();const w=G.deck.pop();G.hint=HINT[w]||"";G.used=(G.used||[]).concat(w);persistUsed();return w}
+  function persistUsed(){lsSet("rm_used",{words:(G.used||[]).slice(-3000),kids:(G.usedK||[]).slice(-500),at:Date.now()})}
+  function wordInfo(){let w=[];if(S.party){const u=new Set(G.used||[]);const pw=PARTY.concat(S.spicy!==false?PARTYX:[],lvOn(4)?WORDS.schwaeb:[]);$("wordInfo").textContent=`Ü18-Party: ${pw.length} Party-Begriffe${S.spicy!==false?` (davon ${PARTYX.length} anzüglich)`:""}, ${pw.filter(x=>!u.has(x)).length} noch nicht gespielt.`;return}["leicht","mittel","schwer","rede","schwaeb"].forEach((l,i)=>{if(lvOn(i))w=w.concat(WORDS[l])});w=w.concat(S.custom.split("\n").map(x=>x.trim()).filter(Boolean));const u=new Set(G.used||[]);const left=w.filter(x=>!u.has(x)).length;$("wordInfo").textContent=`${w.length} Begriffe ausgewählt, davon ${left} noch nicht gespielt.`}
+  (function loadUsed(){const d=lsGet("rm_used",null);if(!d)return;
+    G.usedK=[...new Set([...(G.usedK||[]),...(d.kids||[])])];const set=new Set([...(G.used||[]),...(d.words||[])]);G.used=[...set];
+    if(G.deck)G.deck=G.deck.filter(x=>!set.has(x));lsSet("rm_game",G)})();
+  function clearBoard(){C.clear();send({t:"clr"});saveStrokes()}
+  function newGame(){
+    G={phase:"ready",turns:buildTurns(),ti:0,scores:[0,0],used:G.used||[],usedK:G.usedK||[],kid:false,deck:null,last:""};applySizes(false);
+    G.deck=buildDeck();clearBoard();save();
+  }
+  function startFree(){
+    G={phase:"playing",free:true,freeCount:0,turns:[{team:-1,type:"frei",round:0}],ti:0,scores:[0,0],used:G.used||[],usedK:G.usedK||[],kid:false,deck:buildDeck(),paused:false,dur:0,turnStats:{solved:0},flash:null};applySizes(false);
+    newWord();clearBoard();sfx("go");save();
+  }
+  function endFree(){G={phase:"setup",used:G.used,usedK:G.usedK};clearBoard();fillSetup();save()}
+  function startTurn(){
+    const tr=G.turns[G.ti];G.phase="playing";G.paused=false;G.turnStats={solved:0};G.flash=null;
+    G.scDone=0;G.scTotal=tr.type==="scharf"?S.sc:0;
+    G.dur=(tr.type==="scharf"?S.ss:S.turn)*1000;G.endsAt=now()+G.dur;newWord();
+    clearBoard();sfx("go");save();
+  }
+  function flash(k,w,n){G.flash={k,w,e:G.emoji||"",p:G.pic||0,n:n||0,ts:now()}}
+  function kidDeck(){const u=new Set(G.usedK||[]);let f=KIDS.filter(k=>!u.has(k.w));if(f.length<3){G.usedK=[];f=KIDS.slice()}return shuffle(f.slice())}
+  function takeKid(){if(!G.kdeck||!G.kdeck.length)G.kdeck=kidDeck();return G.kdeck.pop()}
+  function setKid(k){G.word=k.w;G.emoji=k.e;G.pic=k.p;G.cat=k.c;G.usedK=(G.usedK||[]).concat(k.w);persistUsed()}
+  function newWord(){
+    G.emoji="";G.pic=0;G.cat="";G.hint="";G.choices=null;
+    if(G.kid){const c=[],seen=new Set();for(let i=0;i<12&&c.length<3;i++){const k=takeKid();if(!seen.has(k.w)){seen.add(k.w);c.push(k)}}G.choices=c;G.word=null;return}
+    if(G.kidsMode){setKid(takeKid());return}
+    G.word=nextWord();
+  }
+  function choose(i){const k=G.choices&&G.choices[i];if(!k||G.phase!=="playing")return;G.kdeck=(G.kdeck||[]);G.choices.forEach(x=>{if(x!==k)G.kdeck.unshift(x)});G.choices=null;setKid(k);save()}
+  function startKids(){
+    G={phase:"playing",free:true,kidsMode:true,kid:true,freeCount:0,turns:[{team:-1,type:"frei",round:0}],ti:0,scores:[0,0],used:G.used||[],usedK:G.usedK||[],paused:false,dur:0,turnStats:{solved:0},flash:null};
+    applySizes(true);newWord();clearBoard();sfx("go");save();
+  }
+  function nextScharf(){G.scDone++;if(G.scDone>=G.scTotal){endTurn();return}newWord();G.endsAt=now()+G.dur;clearBoard();save()}
+  function correct(){
+    if(G.phase!=="playing"||G.paused)return;const tr=G.turns[G.ti];
+    if(!G.word)return;
+    if(Math.random()<1/6&&!G.kidsMode)toast("🍻 Prost-Joker! Alle trinken einen Schluck.");
+    if(G.free){G.freeCount++;const party=G.kidsMode&&G.freeCount%5===0;flash(party?"party":"ok",G.word,G.freeCount);sfx(party?"party":"ok");newWord();clearBoard();save();return}
+    G.scores[tr.team]+=1;G.turnStats.solved++;flash("ok",G.word);sfx("ok");
+    if(tr.type==="scharf")nextScharf();else{newWord();clearBoard();save()}
+  }
+  function miss(byTime){
+    if(G.phase!=="playing"||G.paused)return;const tr=G.turns[G.ti];
+    if(G.free){if(!byTime){if(G.word)flash("skip",G.word);newWord();clearBoard();save()}return}
+    if(tr.type==="scharf"){G.scores[tr.team]-=S.pen;toast("🥃 Verpasst – der Maler trinkt einen Schluck!");flash("miss",G.word||"");sfx("bad");nextScharf()}
+    else if(byTime){sfx("bad");endTurn()}
+    else{if(G.word)flash("skip",G.word);newWord();clearBoard();save()}
+  }
+  function toast(t){if(!S.drink)return;G.toast={t,ts:now()}}
+  function endTurn(){
+    const tr=G.turns[G.ti];const sol=G.turnStats.solved,nm=names()[tr.team];
+    if(tr.type!=="scharf"){if(sol===0)toast(`🍺 Null Treffer – alle von ${nm} trinken einen Schluck!`);else if(sol>=6)toast(`🔥 ${sol} Treffer! ${nm} darf 3 Schlucke verteilen.`)}
+    if(G.ti+1>=G.turns.length){const sc=G.scores;toast(sc[0]===sc[1]?"🍻 Unentschieden – alle trinken einen Schluck!":`🏆 ${names()[sc[0]>sc[1]?1:0]} trinkt auf die Sieger: ${names()[sc[0]>sc[1]?0:1]}!`)}
+    G.last=`${names()[tr.team]}: ${G.turnStats.solved} ${G.turnStats.solved===1?"Begriff":"Begriffe"} erraten.`;
+    G.ti++;G.word=null;G.phase=G.ti>=G.turns.length?"end":"ready";save();
+  }
+  function togglePause(){
+    if(G.phase!=="playing")return;
+    if(G.free){endFree();return}
+    if(G.paused){G.paused=false;G.endsAt=now()+G.remain}else{G.paused=true;G.remain=Math.max(0,G.endsAt-now())}
+    save();
+  }
+  setInterval(()=>{
+    if(G.phase!=="playing"||G.paused||G.free){return}
+    const rem=G.endsAt-now(),sc=Math.ceil(rem/1000);
+    $("mT").textContent=Math.max(0,sc);$("mT").classList.toggle("hot",sc<=10);
+    if(sc<=5&&sc>0&&sc!==lastTick){lastTick=sc;sfx("tick")}
+    if(rem<=0)miss(true);
+  },100);
+
+  /* Darstellung */
+  function adjHtml(){return[0,1].map(t=>`<div><span>${esc(names()[t])}</span><button data-t="${t}" data-d="-1">−</button><b>${G.scores?G.scores[t]:0}</b><button data-t="${t}" data-d="1">+</button></div>`).join("")}
+  function onAdj(e){const b=e.target.closest("button[data-t]");if(!b||!G.scores)return;G.scores[+b.dataset.t]+=+b.dataset.d;save()}
+  $("rAdj").onclick=onAdj;setInterval(()=>{if(G.toast&&now()-G.toast.ts<9000)render()},1000);$("mAdj").onclick=onAdj;
+  function render(){
+    document.body.classList.toggle("party",!!S.party&&S.mode!=="kinder");$("drinkNote").style.display=S.drink?"":"none";
+    document.querySelectorAll(".showTitle").forEach(e=>e.textContent=S.title);
+    const tt=G.toast&&now()-G.toast.ts<8000?G.toast.t:"";$("mToast").textContent=tt;$("mToast").style.display=tt?"":"none";
+    $("mAn").textContent=S.a;$("mBn").textContent=S.b;
+    const sc=G.scores||[0,0];$("mAs").textContent=sc[0];$("mBs").textContent=sc[1];
+    const tr=G.turns&&G.turns[G.ti];
+    $("mA").classList.toggle("on",!!(tr&&tr.team===0&&G.phase!=="end"));$("mB").classList.toggle("on",!!(tr&&tr.team===1&&G.phase!=="end"));
+    $("mW").textContent=G.phase==="playing"?(G.choices?"Bild aussuchen …":G.word):"—";
+    {const want=G.phase==="playing"&&!G.choices&&G.emoji?(G.pic||G.emoji):"";if($("mE").dataset.k!==String(want)){$("mE").dataset.k=String(want);$("mE").innerHTML=want?pic(G.pic,G.emoji,"mP"):""}}
+    if(G.kid||G.kidsMode)preloadPics();
+    const kb=$("kidBtn");kb.style.display=(G.phase==="playing"||G.phase==="ready")?"":"none";kb.classList.toggle("on",!!G.kid);kb.textContent=G.kid?"👶 Kind malt":"🧑 Erwachsener malt";
+    const kc=$("kChoose");if(G.phase==="playing"&&G.choices){if(kc.dataset.k!==G.choices.map(x=>x.w).join()){kc.dataset.k=G.choices.map(x=>x.w).join();kc.innerHTML='<h3>Was möchtest du malen?</h3><div class="kRow">'+G.choices.map((k,i)=>`<button data-i="${i}">${pic(k.p,k.e,"kp")}${esc(k.w)}</button>`).join("")+"</div>"}kc.classList.add("show")}else{kc.classList.remove("show");kc.dataset.k=""}
+    const hm=G.phase==="playing"&&G.hint?G.hint:"";$("mHint").textContent=hm?hm+" – steht auch am Fernseher":"";$("mHint").classList.toggle("show",!!hm);
+    $("mA").style.display=$("mB").style.display=G.free?"none":"";
+    $("mWl").textContent=G.kidsMode?`Kindermodus · ⭐ ${G.freeCount} Sterne`:G.free?`Freies Malen · ${G.freeCount} erraten`:G.phase==="playing"&&tr&&tr.type==="scharf"?`Verschärft · Begriff ${G.scDone+1} von ${G.scTotal}`:"Geheimer Begriff – nur für den Maler";
+    if(G.phase!=="playing"){$("mT").textContent="--";$("mT").classList.remove("hot")}
+    else if(G.free){$("mT").textContent="∞";$("mT").classList.remove("hot")}
+    else if(G.paused)$("mT").textContent=Math.ceil(G.remain/1000);
+    $("mLock").style.display=G.phase==="playing"&&G.paused?"flex":"none";
+    $("bPause").textContent=G.free?"Beenden":G.paused?"Weiter­spielen":"Pause";
+    $("bSkip").textContent=tr&&tr.type==="scharf"?`Aufgeben (−${S.pen})`:"Weiter";
+    ["bOk","bSkip","bPause"].forEach(id=>$(id).disabled=G.phase!=="playing");$("bOk").disabled=G.phase!=="playing"||!!G.choices;
+    if(G.kid&&G.phase==="playing")$("bSkip").textContent=G.choices?"Andere Bilder":"Anderes Bild";
+    if(G.kidsMode)$("bOk").textContent="Erraten! ⭐";else $("bOk").textContent="Richtig!";
+    $("ovSetup").classList.toggle("show",G.phase==="setup");
+    $("ovReady").classList.toggle("show",G.phase==="ready");
+    $("ovEnd").classList.toggle("show",G.phase==="end");
+    if(G.phase==="ready"&&tr){
+      $("rLast").textContent=G.last||"";
+      $("rWho").textContent=`${names()[tr.team]} ist dran!`;
+      $("rInfo").textContent=tr.type==="scharf"?`Verschärfte Runde: ${S.sc} Begriffe, je ${S.ss} Sekunden. Nicht erraten oder aufgegeben: −${S.pen} Punkte.`:`Runde ${tr.round}: ${S.turn} Sekunden – Begriff für Begriff, der Maler wechselt nach jedem erratenen Begriff.`;
+      $("rAdj").innerHTML=G.last?adjHtml():"";
+    }
+    if(G.phase==="end"){$("eWho").textContent=sc[0]===sc[1]?"Unentschieden!":`${names()[sc[0]>sc[1]?0:1]} gewinnt!`;$("eScore").textContent=`${sc[0]} : ${sc[1]}`}
+    if($("ovMenu").classList.contains("show"))$("mAdj").innerHTML=adjHtml();
+  }
+
+  /* Einrichtung */
+  function fillSetup(){
+    $("fTitle").value=S.title;$("fA").value=S.a;$("fB").value=S.b;
+    document.querySelectorAll("input[name=mode]").forEach(r=>r.checked=r.value===S.mode);
+    $("fRounds").value=S.rounds;$("fTurn").value=S.turn;$("fSc").value=S.sc;$("fSs").value=S.ss;$("fPen").value=S.pen;
+    [1,2,3,4,5].forEach(i=>$("lv"+i).checked=lvOn(i-1));$("fCustom").value=S.custom;$("fPen2").checked=S.penOnly;$("fSound").checked=S.sound;$("fCat").checked=S.catHint!==false;$("fParty").checked=!!S.party;$("fDrink").checked=!!S.drink;$("fSpicy").checked=S.spicy!==false;
+  }
+  function readSetup(){
+    S.title=$("fTitle").value.trim()||DEF.title;S.a=$("fA").value.trim()||DEF.a;S.b=$("fB").value.trim()||DEF.b;
+    S.mode=(document.querySelector("input[name=mode]:checked")||{}).value||"beide";
+    S.rounds=+$("fRounds").value;S.turn=+$("fTurn").value;S.sc=+$("fSc").value;S.ss=+$("fSs").value;S.pen=+$("fPen").value;
+    S.lv=[1,2,3,4,5].map(i=>$("lv"+i).checked);S.custom=$("fCustom").value;S.penOnly=$("fPen2").checked;S.sound=$("fSound").checked;S.catHint=$("fCat").checked;S.party=$("fParty").checked;S.drink=$("fDrink").checked;S.spicy=$("fSpicy").checked;
+    lsSet("rm_set",S);
+  }
+  $("ovSetup").addEventListener("input",()=>{readSetup();render();wordInfo();send(stateMsg())});
+  $("bStart").onclick=()=>{readSetup();
+    if(S.mode!=="kinder"&&!S.party&&![0,1,2,3,4].some(lvOn)&&!S.custom.trim()){$("setupErr").textContent="Bitte mindestens eine Begriffsstufe wählen oder eigene Begriffe eintragen.";return}
+    $("setupErr").textContent="";G.deck=null;if(S.mode==="frei")startFree();else if(S.mode==="kinder")startKids();else newGame()};
+  $("bGo").onclick=startTurn;
+  $("bResetW").onclick=()=>{G.used=[];G.deck=null;lsSet("rm_game",G);persistUsed();wordInfo()};
+  $("bOk").onclick=correct;$("bSkip").onclick=()=>miss(false);$("bPause").onclick=togglePause;
+  $("bAgain").onclick=newGame;
+  $("bNew").onclick=()=>{G={phase:"setup",used:G.used,usedK:G.usedK};fillSetup();save()};
+  $("menuBtn").onclick=()=>{$("ovMenu").classList.add("show");render()};
+  $("bClose").onclick=()=>$("ovMenu").classList.remove("show");
+  $("bAbort").onclick=()=>{$("ovMenu").classList.remove("show");G={phase:"setup",used:G.used,usedK:G.usedK};clearBoard();fillSetup();save()};
+  $("bSnd").onclick=()=>{S.sound=!S.sound;lsSet("rm_set",S);$("fSound").checked=S.sound;if(S.sound)sfx("ok")};
+  function togglePip(){
+    const p=$("pip");
+    if(p.classList.contains("show")){p.classList.remove("show");p.innerHTML="";return}
+    p.innerHTML=`<iframe src="${base}#tv" title="TV-Vorschau"></iframe>`;p.classList.add("show");
+    const f=p.querySelector("iframe");f.onload=()=>{peers.add(f.contentWindow);sendFull()};
+  }
+  $("bPip").onclick=togglePip;$("bPipS").onclick=togglePip;
+
+  if(G.kid)applySizes(true);
+  fillSetup();render();wordInfo();sendFull();
+  malerNet();
+}
+}
+
+/* ---------- Offline ---------- */
+if("serviceWorker" in navigator&&window.parent===window&&location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{const e=document.getElementById("swinfo");if(e)e.textContent="✓ Spiel ist auf diesem Gerät gespeichert und startet auch ohne Internet."}).catch(()=>{});
+}
+</script>
+</body>
+</html>
