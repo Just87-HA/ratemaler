@@ -61,14 +61,14 @@ body[data-view=landing] #landing,body[data-view=maler] #maler,body[data-view=tv]
   <div class="stripes"></div>
   <div class="land">
     <h1 class="logo"><small>Die große Zeichenshow</small><span class="showTitle">Die Ratemaler</span></h1>
-    <p class="sub">Einer malt auf dem iPad, das ganze Team rät vor dem Fernseher oder Beamer – gegen die Uhr.</p>
+    <p class="sub">Einer malt auf Tablet oder Handy, das ganze Team rät vor dem Fernseher oder Beamer – gegen die Uhr.</p>
     <div class="choices">
       <button class="btn o" data-go="maler">Dieses Fenster wird der Maler</button>
       <button class="btn" data-go="tv">Dieses Fenster wird der Fernseher</button>
     </div>
     <ol class="howto">
       <li><b>Laptop</b> an Fernseher oder Beamer anschließen, diese Seite im Browser öffnen und <b>„Dieses Fenster wird der Fernseher“</b> klicken. Er zeigt einen <b>4-stelligen Raumcode</b> und einen QR-Code. Oben rechts <b>⛶</b> für Vollbild.</li>
-      <li>Auf dem <b>iPad</b> mit der Kamera den QR-Code scannen. Oder diese Seite in Safari öffnen, <b>„Dieses Fenster wird der Maler“</b> antippen und den Code eintippen. Nur hier steht der geheime Begriff.</li>
+      <li>Zum Malen taugt jedes Gerät mit Touchscreen (iPad, Android-Tablet, Handy). Darauf mit der <b>Kamera</b> den QR-Code scannen. Oder diese Seite im Browser öffnen, <b>„Dieses Fenster wird der Maler“</b> antippen und den Code eintippen. Nur hier steht der geheime Begriff.</li>
       <li>Zum Verbinden brauchen beide Geräte Internet, am besten im selben WLAN oder Handy-Hotspot. Steht oben <b>„● verbunden“</b>, kann's losgehen.</li>
       <li>Zurück zu dieser Seite: am Fernseher oben links das kleine <b>⌂</b>, beim Maler übers Menü <b>☰</b>.</li>
       <li>Ohne Fernseher testen? In der Maler-Ansicht übers Menü die <b>TV-Vorschau</b> einblenden.</li>
@@ -121,8 +121,8 @@ body[data-view=landing] #landing,body[data-view=maler] #maler,body[data-view=tv]
 .conn{font-size:12px;opacity:.7}.conn.on{color:#2a9d3a;opacity:1}.tvconn{position:absolute;left:calc(1vw + 52px);top:2.4vh;z-index:5;color:rgba(255,243,214,.4)}.tvconn.on{color:rgba(125,255,106,.55)}
 .fsb{left:auto;right:1vw}
 .sndBtn{position:absolute;right:calc(1vw + 56px);top:1.6vh;z-index:5;height:44px;padding:0 16px;border-radius:10px;font-weight:800;font-size:16px;background:var(--red);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);animation:pulse 1.2s ease-in-out infinite}
-.sndBtn.on{background:rgba(255,255,255,.08);color:rgba(255,243,214,.5);box-shadow:none;animation:none}
-#tv.idle .sndBtn.on{opacity:0}
+.sndBtn.on{background:#1f9d4c;color:#fff;border:3px solid #9dffbd;animation:none}
+.sndBtn.mute{background:#2f3b78;color:var(--cream);animation:none}
 @keyframes pulse{50%{transform:scale(1.08)}}
 #tv.idle,#tv.idle *{cursor:none}
 #tv.idle .home{opacity:0}
@@ -154,7 +154,7 @@ body.party .pane h2{color:#fff;text-shadow:0 0 10px #ff2bd6}
 <section id="tv" class="view studio">
   <div class="stripes"></div>
   <button class="home" data-go="" aria-label="Zur Startseite">⌂</button><span class="conn tvconn">○ nur lokal</span><button id="roomChip"></button>
-  <div id="joinCard"><h3>Maler-iPad verbinden</h3><div id="joinQr"></div><div id="joinCode">····</div><p>QR-Code mit dem iPad scannen – oder dort „Maler“ wählen und den Code eintippen.</p><p id="joinStat">Raum wird geöffnet …</p><button id="joinHide">Ausblenden</button></div><button class="home fsb" id="fsBtn" aria-label="Vollbild">⛶</button><button class="sndBtn off" id="sndBtn">🔈 Ton an</button>
+  <div id="joinCard"><h3>Maler-Gerät verbinden</h3><div id="joinQr"></div><div id="joinCode">····</div><p>QR-Code mit Tablet oder Handy scannen – oder dort „Maler“ wählen und den Code eintippen.</p><p id="joinStat">Raum wird geöffnet …</p><button id="joinHide">Ausblenden</button></div><button class="home fsb" id="fsBtn" aria-label="Vollbild">⛶</button><button class="sndBtn off" id="sndBtn">🔈 Ton an</button>
   <div class="tvHead"><h1 class="logo"><span class="showTitle">Die Ratemaler</span><span class="u18"> Ü18</span></h1></div>
   <div class="tvMain">
     <div class="team a" id="tvA"><div class="nm" id="tvAn">Team Rot</div><div class="board"><b id="tvAs">0</b></div><div class="st" id="tvAx"></div></div>
@@ -332,7 +332,7 @@ body.party .pane h2{color:#fff;text-shadow:0 0 10px #ff2bd6}
     <h2 id="rWho">Team Rot ist dran!</h2>
     <p id="rInfo"></p>
     <div class="adj" id="rAdj"></div>
-    <p class="note">Nur der Maler schaut aufs iPad – alle anderen schauen auf den Fernseher.</p>
+    <p class="note">Nur der Maler schaut auf sein Gerät – alle anderen schauen auf den Fernseher.</p>
     <div class="acts"><button class="btn o big" id="bGo">Los geht's!</button></div>
   </div></div>
 
@@ -513,7 +513,7 @@ function makeCanvas(cv){
   function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));redraw()}
   function seg(s,i){
     const W=cv.width,H=cv.height,p=s.p[i],q=s.p[i-1]||p;
-    ctx.strokeStyle=s.e?BG:s.c;ctx.lineWidth=Math.max(1,s.e?.035*W:s.w*W);ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.strokeStyle=s.e?BG:s.c;ctx.lineWidth=Math.max(1,s.e?.055*W:s.w*W);ctx.lineCap="round";ctx.lineJoin="round";
     if(!s.e){ctx.shadowColor=s.c;ctx.shadowBlur=s.w*W*.8}else ctx.shadowBlur=0;
     ctx.beginPath();ctx.moveTo(q[0]*W,q[1]*H);ctx.lineTo(p[0]*W+(q===p?.01:0),p[1]*H);ctx.stroke();
   }
@@ -532,10 +532,11 @@ function beep(f,d,type="square",vol=.08,delay=0){
 }
 const sndOk=()=>{beep(660,.12);beep(990,.22,"square",.08,.12)};
 const sndBad=()=>{beep(180,.45,"sawtooth",.07)};
-const sndTick=()=>beep(1200,.05,"sine",.05);
+const sndTick=()=>beep(880,.12,"square",.07);
+const sndLast=()=>beep(1320,.22,"square",.09);
 const sndGo=()=>{beep(523,.1);beep(659,.1,"square",.08,.1);beep(784,.2,"square",.08,.2)};
 const sndParty=()=>{[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.16,"square",.08,i*.13))};
-const SFX={ok:sndOk,bad:sndBad,tick:sndTick,go:sndGo,party:sndParty};
+const SFX={ok:sndOk,bad:sndBad,tick:sndTick,last:sndLast,go:sndGo,party:sndParty};
 function sfx(k){if(VIEW==="maler"&&S.sound)send({t:"snd",k,at:Date.now()})}
 
 /* ---------- Einstellungen & Spiel ---------- */
@@ -560,8 +561,8 @@ if(VIEW==="tv"){
   }
   listen(m=>{
     if(!accept(m))return;
-    if(m.t==="full"){got=true;C.set(m.strokes||[]);st=m.state;localize(st);render()}
-    else if(m.t==="state"){got=true;st=m;localize(m);render();if(typeof m.nS==="number"&&m.nS!==C.strokes.length&&now()-lastAsk>2500){lastAsk=now();send({t:"hello"})}}
+    if(m.t==="full"){got=true;C.set(m.strokes||[]);st=m.state;localize(st);paintSnd();render()}
+    else if(m.t==="state"){got=true;st=m;localize(m);paintSnd();render();if(typeof m.nS==="number"&&m.nS!==C.strokes.length&&now()-lastAsk>2500){lastAsk=now();send({t:"hello"})}}
     else if(m.t==="s0")C.start(m.s);
     else if(m.t==="snd"){if(tvSound&&SFX[m.k]&&!(st&&st.S&&st.S.sound===false))SFX[m.k]()}
     else if(m.t==="sx"){if(!C.strokes.some(x=>x.id===m.s.id)){C.strokes.push(m.s);C.redraw()}}
@@ -570,7 +571,8 @@ if(VIEW==="tv"){
     else if(m.t==="undo")C.undo();
   });
   $("fsBtn").onclick=()=>{try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(r&&r.catch)r.catch(()=>{})}}catch(_){}};
-  function setSnd(on){tvSound=on;try{lsSet("rm_tvsnd",on)}catch(_){}const b=$("sndBtn");b.classList.toggle("on",on);b.classList.toggle("off",!on);b.textContent=on?"🔊 Ton":"🔈 Ton an"}
+  function setSnd(on){tvSound=on;try{lsSet("rm_tvsnd",on)}catch(_){}paintSnd()}
+  function paintSnd(){const b=$("sndBtn"),mute=tvSound&&!!(st&&st.S&&st.S.sound===false);b.classList.toggle("on",tvSound&&!mute);b.classList.toggle("mute",mute);b.classList.toggle("off",!tvSound);b.textContent=mute?"🔇 Töne in den Einstellungen aus":tvSound?"🔊 Ton ist AN":"🔇 Ton einschalten"}
   $("sndBtn").onclick=e=>{e.stopPropagation();
     try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(_){}
     if(!tvSound){setSnd(true);sndOk()}else setSnd(false)};
@@ -776,7 +778,7 @@ if(VIEW==="maler"){
     if(G.phase!=="playing"||G.paused||G.free){return}
     const rem=G.endsAt-now(),sc=Math.ceil(rem/1000);
     $("mT").textContent=Math.max(0,sc);$("mT").classList.toggle("hot",sc<=10);
-    if(sc<=5&&sc>0&&sc!==lastTick){lastTick=sc;sfx("tick")}
+    if(sc<=10&&sc>0&&sc!==lastTick){lastTick=sc;sfx(sc<=3?"last":"tick")}
     if(rem<=0)miss(true);
   },100);
 
