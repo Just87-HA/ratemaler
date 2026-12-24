@@ -213,6 +213,37 @@ body.party .pane h2{color:#fff;text-shadow:0 0 10px #ff2bd6}
 .mfoot .btn{flex:1;font-size:22px;min-height:64px}
 .mfoot .ok{flex:2;background:#3ccf4e;color:#062a0b}
 @media (orientation:portrait){.mmain{flex-direction:column}.tools{flex-direction:row;flex-wrap:wrap;justify-content:center}}
+/* Handy hochkant: Begriff in eigener Zeile */
+@media (max-width:600px){
+.mbar{flex-wrap:wrap;gap:6px;padding:6px 8px}
+.mbar .msc{flex:1;min-width:0;padding:3px 4px;font-size:12px}.mbar .msc b{font-size:22px}
+.mbar .mtime{min-width:60px;font-size:26px}
+.mbar .kidBtn{width:80px;font-size:11px;padding:3px}
+.mbar .menuBtn{width:44px;min-height:44px;font-size:22px}
+.mbar .mword{order:9;flex:0 0 100%;min-width:0;padding:4px 8px}
+.mword small{font-size:11px}.mword #mW{font-size:24px;overflow-wrap:anywhere}
+.mE{font-size:30px;right:6px}.mE .mP{height:40px}
+.mmain{padding:6px 8px;gap:8px}
+.mmain .tools{gap:6px}
+.tools .sw{width:40px;height:40px}
+.tools .sz,.tools .tl{width:50px;height:44px}
+.mfoot{gap:8px;padding:6px 8px 10px}.mfoot .btn{font-size:18px;min-height:52px;padding:8px}
+}
+/* Handy quer: niedrige Leisten, Werkzeuge zweispaltig */
+@media (orientation:landscape) and (max-height:500px){
+.mbar{gap:6px;padding:4px 8px}
+.mbar .msc{min-width:70px;padding:2px 6px;font-size:11px}.mbar .msc b{font-size:19px}
+.mbar .mtime{min-width:60px;font-size:24px}
+.mbar .kidBtn{width:90px;font-size:11px;padding:2px}
+.mbar .menuBtn{width:44px;font-size:20px}
+.mword{min-width:0;padding:2px 8px}.mword small{font-size:10px}.mword #mW{font-size:22px}
+.mE{font-size:28px}.mE .mP{height:36px}
+.mmain{padding:5px 8px;gap:8px}
+.mmain .tools{display:grid;grid-template-columns:repeat(2,auto);gap:5px;align-content:center;justify-items:center}
+.tools .sw{width:36px;height:36px}
+.tools .sz,.tools .tl{width:48px;height:38px;font-size:12px}
+.mfoot{gap:8px;padding:4px 8px 6px}.mfoot .btn{font-size:17px;min-height:42px;padding:6px}
+}
 /* Overlays */
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,13,43,.82);z-index:20;padding:16px;overflow:auto}
 .ov.show{display:flex}
